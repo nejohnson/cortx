@@ -1,4 +1,4 @@
-/* ctxAPI.h */
+/* CoRTX :: Copyright (c) 2024-2025, Neil Johnson */
 #ifndef CTXAPI_H
 #define CTXAPI_H
 

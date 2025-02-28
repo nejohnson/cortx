@@ -1,10 +1,10 @@
-/* cortx.h */
+/* CoRTX :: Copyright (c) 2024-2025, Neil Johnson */
 #ifndef CORTX_H
 #define CORTX_H
 
 #include "ctxAPI.h"
 
-#define CTX_QUEUE_LENGTH    ( 3 )
+#define CTX_QUEUE_LENGTH    ( 13 )
 #define CTX_QUEUE_END       ( CTX_QUEUE_LENGTH )
 
 typedef uint8_t CTX_QIdx;
