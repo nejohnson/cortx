@@ -1,0 +1,18 @@
+digraph state_machine {
+    rankdir=TB;
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11];
+    edge [color="#4a90e2", fontname="Arial", fontsize=10];
+    
+    // States
+    idle [label="IDLE\nMotor stopped", fillcolor="#e8f0f8"];
+    running [label="RUNNING\nMotor active", fillcolor="#d4edda"];
+    stopping [label="STOPPING\nDecelerating", fillcolor="#fff3cd"];
+    
+    // Transitions
+    idle -> running [label="EV_START"];
+    running -> stopping [label="EV_STOP"];
+    stopping -> idle [label="EV_DONE"];
+    
+    // Self-loop for running status checks
+    running -> running [label="EV_TIMEOUT\n(status check)", dir=back, constraint=false];
+}

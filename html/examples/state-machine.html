@@ -84,25 +84,7 @@
 }</code></pre>
         
         <h2>State Diagram</h2>
-        <pre><code class="language-text">                    EV_START
-           ┌─────────────────────────┐
-           │                         ▼
-     ┌───────────┐            ┌───────────┐
-     │           │            │           │
-     │   IDLE    │            │  RUNNING  │◀─┐
-     │           │            │           │  │ EV_TIMEOUT
-     └───────────┘            └───────────┘──┘ (restart timer)
-           ▲                         │
-           │                         │ EV_STOP
-           │      ┌───────────┐      │
-           │      │           │      │
-           └──────│ STOPPING  │◀─────┘
-         EV_DONE  │           │
-                  └───────────┘
-                         │
-                         │ EV_TIMEOUT
-                         ▼
-                  (post EV_DONE)</code></pre>
+        <img src="../diagrams/state-machine.svg" alt="Motor controller state diagram" class="diagram">
         
         <h2>States and Events</h2>
         

@@ -1,0 +1,15 @@
+digraph blinky {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11];
+    edge [color="#4a90e2", fontname="Arial", fontsize=10];
+    
+    // States
+    init [label="CTX_EV_INIT\nLED Init", fillcolor="#d4edda"];
+    on [label="EV_TOGGLE\nLED ON", fillcolor="#fff3cd"];
+    off [label="EV_TOGGLE\nLED OFF", fillcolor="#e8f0f8"];
+    
+    // Transitions
+    init -> on [label="500ms"];
+    on -> off [label="500ms"];
+    off -> on [label="500ms"];
+}

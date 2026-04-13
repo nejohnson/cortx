@@ -1,40 +1,41 @@
 digraph event_queue {
-    rankdir=LR;
-    node [shape=record, fontname="Arial", fontsize=10];
+    rankdir=TB;
+    node [fontname="Arial", fontsize=10];
     edge [color="#4a90e2"];
     
     // Queue head
-    waiting [label="_ctxWaitingQ", shape=plaintext, fontsize=11];
+    waiting [label="_ctxWaitingQ", shape=plaintext, fontsize=11, fontcolor="#2c5aa0"];
     
-    // Events in queue
-    ev0 [label="{evTime: 3|taskId: 0|eventId: 1|next}"];
-    ev1 [label="{evTime: 2|taskId: 1|eventId: 1|next}"];
-    ev2 [label="{evTime: 5|taskId: 0|eventId: 2|next}"];
-    end [label="CTX_QUEUE_END", shape=plaintext];
+    // Events in queue - using HTML-like labels for better control
+    ev0 [shape=none, label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e8f0f8">
+            <TR><TD>evTime: 3</TD><TD BGCOLOR="#ddd">(t=3)</TD></TR>
+            <TR><TD>taskId: 0</TD></TR>
+            <TR><TD>eventId: 1</TD></TR>
+        </TABLE>
+    >];
     
-    // Absolute time annotations
-    t0 [label="t=3", shape=plaintext, fontcolor="#666666"];
-    t1 [label="t=5", shape=plaintext, fontcolor="#666666"];
-    t2 [label="t=10", shape=plaintext, fontcolor="#666666"];
+    ev1 [shape=none, label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e8f0f8">
+            <TR><TD>evTime: 2</TD><TD BGCOLOR="#ddd">(t=5)</TD></TR>
+            <TR><TD>taskId: 1</TD></TR>
+            <TR><TD>eventId: 1</TD></TR>
+        </TABLE>
+    >];
     
-    // Links
+    ev2 [shape=none, label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#e8f0f8">
+            <TR><TD>evTime: 5</TD><TD BGCOLOR="#ddd">(t=10)</TD></TR>
+            <TR><TD>taskId: 0</TD></TR>
+            <TR><TD>eventId: 2</TD></TR>
+        </TABLE>
+    >];
+    
+    end [label="CTX_QUEUE_END", shape=plaintext, fontcolor="#666666"];
+    
+    // Links - vertical
     waiting -> ev0;
     ev0 -> ev1;
     ev1 -> ev2;
     ev2 -> end;
-    
-    // Time annotations
-    { rank=same; ev0; t0; }
-    { rank=same; ev1; t1; }
-    { rank=same; ev2; t2; }
-    
-    // Free list
-    free [label="_ctxFreeQ", shape=plaintext, fontsize=11];
-    fev0 [label="{...|next}", style=dashed];
-    fev1 [label="{...|next}", style=dashed];
-    fend [label="CTX_QUEUE_END", shape=plaintext];
-    
-    free -> fev0 [style=dashed];
-    fev0 -> fev1 [style=dashed];
-    fev1 -> fend [style=dashed];
 }
