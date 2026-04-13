@@ -97,5 +97,20 @@ int main(void) {
     RUN_TEST(test_event_flow_post_during_handler);
     RUN_TEST(test_event_flow_multiple_tasks_interleaved);
 
+    /* Integration: timing tests */
+    extern void test_timing_out_of_order_insertion(void);
+    extern void test_timing_immediate_jumps_queue(void);
+    extern void test_timing_delta_chain_integrity(void);
+    extern void test_timing_cancel_preserves_deltas(void);
+    extern void test_timing_same_time_fifo(void);
+    extern void test_timing_zero_delay_vs_immediate(void);
+
+    RUN_TEST(test_timing_out_of_order_insertion);
+    RUN_TEST(test_timing_immediate_jumps_queue);
+    RUN_TEST(test_timing_delta_chain_integrity);
+    RUN_TEST(test_timing_cancel_preserves_deltas);
+    RUN_TEST(test_timing_same_time_fifo);
+    RUN_TEST(test_timing_zero_delay_vs_immediate);
+
     return UNITY_END();
 }
