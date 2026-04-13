@@ -1,0 +1,45 @@
+digraph architecture {
+    rankdir=TB;
+    node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", fontname="Arial", fontsize=11];
+    edge [color="#4a90e2", fontname="Arial", fontsize=10];
+    
+    // Main flow
+    main [label="main()", fillcolor="#2c5aa0", fontcolor="white"];
+    ctxInit [label="ctxInit()"];
+    ctxRun [label="ctxRun()"];
+    
+    // Event loop
+    subgraph cluster_loop {
+        label="Event Loop";
+        style=rounded;
+        bgcolor="#f5f8fc";
+        
+        procEv [label="_ctxProcessNextEvent()"];
+        wait [label="_ctxWait(evTime)"];
+        dispatch [label="taskTable[taskId](eventId)"];
+    }
+    
+    // Tasks
+    subgraph cluster_tasks {
+        label="User Tasks";
+        style=rounded;
+        bgcolor="#f0f5e8";
+        
+        task1 [label="Button_Task()"];
+        task2 [label="UI_Task()"];
+        taskN [label="..."];
+    }
+    
+    // Connections
+    main -> ctxInit [label="1. Initialize"];
+    ctxInit -> ctxRun [label="2. Start"];
+    ctxRun -> procEv [label="while(1)"];
+    procEv -> wait [label="if evTime > 0"];
+    wait -> dispatch;
+    dispatch -> task1 [style=dashed];
+    dispatch -> task2 [style=dashed];
+    dispatch -> taskN [style=dashed];
+    
+    // Event posting
+    task1 -> procEv [label="ctxPostEvent()", style=dashed, constraint=false];
+}
