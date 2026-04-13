@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="index.html">Introduction</a></li>
+                <li><a href="installation.html" class="active">Installation</a></li>
+                <li><a href="first-program.html">First Program</a></li>
+                <li><a href="architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Installation</h1>
+        
+        <h2>Prerequisites</h2>
+        <ul>
+            <li>C99-compatible compiler (GCC, Clang, or your embedded toolchain)</li>
+            <li>Make (GNU Make recommended)</li>
+        </ul>
+        
+        <h2>Getting the Source</h2>
+        <pre><code class="language-bash">git clone https://github.com/yourusername/cortx.git
+cd cortx</code></pre>
+        
+        <h2>Project Structure</h2>
+        <pre><code>cortx/
+├── inc/                    # Public headers
+│   ├── cortx.h             # Internal definitions
+│   ├── ctxAPI.h            # Public API
+│   └── ctxUserTaskList.inc # Task registration
+├── src/                    # Implementation
+│   ├── ctxData.c           # Global state
+│   ├── ctxInit.c           # Initialization
+│   ├── ctxRun.c            # Event loop
+│   ├── ctxProcEv.c         # Event dispatch
+│   ├── ctxPostEvent.c      # Post events
+│   ├── ctxCancelEvent.c    # Cancel events
+│   ├── ctxWait.c           # Delay handling
+│   └── usr/                # Example application
+│       ├── main.c
+│       └── Makefile</code></pre>
+        
+        <h2>Building the Example</h2>
+        <pre><code class="language-bash">cd src/usr
+make
+./testapp</code></pre>
+        
+        <h2>Integrating into Your Project</h2>
+        <ol>
+            <li>Copy the <code>inc/</code> and <code>src/</code> directories to your project (excluding <code>src/usr/</code>)</li>
+            <li>Add all <code>.c</code> files from <code>src/</code> to your build</li>
+            <li>Add <code>inc/</code> to your include path</li>
+            <li>Edit <code>ctxUserTaskList.inc</code> to register your tasks</li>
+            <li>Implement the two platform functions for your target</li>
+        </ol>
+        
+        <div class="callout tip">
+            <p><strong>Tip:</strong> See the <a href="../guide/porting.html">Porting Guide</a> for details on implementing platform functions for your specific microcontroller.</p>
+        </div>
+        
+        <p class="next-link"><a href="first-program.html">Next: First Program →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

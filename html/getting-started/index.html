@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="index.html" class="active">Introduction</a></li>
+                <li><a href="installation.html">Installation</a></li>
+                <li><a href="first-program.html">First Program</a></li>
+                <li><a href="architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Introduction to CoRTX</h1>
+        
+        <h2>What is CoRTX?</h2>
+        <p>CoRTX is a lightweight cooperative multitasking operating system designed for tiny embedded systems. With approximately 150 lines of kernel code, it provides a simple yet powerful framework for organizing embedded applications around event-driven tasks.</p>
+        
+        <h2>Cooperative vs Preemptive Multitasking</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Aspect</th>
+                    <th>Cooperative (CoRTX)</th>
+                    <th>Preemptive (RTOS)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Context switching</td>
+                    <td>Task yields voluntarily</td>
+                    <td>OS interrupts at any time</td>
+                </tr>
+                <tr>
+                    <td>Stack usage</td>
+                    <td>Single shared stack</td>
+                    <td>Per-task stacks required</td>
+                </tr>
+                <tr>
+                    <td>Shared data</td>
+                    <td>No locks needed</td>
+                    <td>Mutexes/semaphores required</td>
+                </tr>
+                <tr>
+                    <td>Code size</td>
+                    <td>~150 lines</td>
+                    <td>Thousands of lines</td>
+                </tr>
+                <tr>
+                    <td>Timing guarantees</td>
+                    <td>Soft real-time</td>
+                    <td>Hard real-time possible</td>
+                </tr>
+                <tr>
+                    <td>Complexity</td>
+                    <td>Simple mental model</td>
+                    <td>Race conditions, deadlocks</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>When to Use CoRTX</h2>
+        <h3>Ideal For</h3>
+        <ul>
+            <li>8-bit and small 32-bit microcontrollers</li>
+            <li>Systems with less than 1KB of RAM</li>
+            <li>Battery-powered devices</li>
+            <li>Simple control systems and state machines</li>
+            <li>Projects where simplicity trumps features</li>
+            <li>Educational and learning environments</li>
+        </ul>
+        
+        <h3>Not Suitable For</h3>
+        <ul>
+            <li>Hard real-time requirements with strict deadlines</li>
+            <li>Systems requiring preemption of long-running tasks</li>
+            <li>Complex multi-core systems</li>
+            <li>Applications needing priority inversion handling</li>
+        </ul>
+        
+        <h2>Key Features</h2>
+        <ul>
+            <li><strong>Minimal footprint</strong> - ~150 lines of kernel code</li>
+            <li><strong>Zero malloc</strong> - All memory statically allocated</li>
+            <li><strong>Single stack</strong> - No per-task stack overhead</li>
+            <li><strong>Delta-encoded timing</strong> - Efficient time management</li>
+            <li><strong>Priority queue</strong> - Events dispatched by time</li>
+            <li><strong>Easy porting</strong> - Just two platform functions</li>
+            <li><strong>No dependencies</strong> - Only standard C99</li>
+        </ul>
+        
+        <p class="next-link"><a href="installation.html">Next: Installation →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

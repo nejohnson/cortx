@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Program - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="index.html">Introduction</a></li>
+                <li><a href="installation.html">Installation</a></li>
+                <li><a href="first-program.html" class="active">First Program</a></li>
+                <li><a href="architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>First Program</h1>
+        <p>Let's build a simple program with two tasks that communicate via events.</p>
+        
+        <h2>Step 1: Register Your Tasks</h2>
+        <p>Edit <code>inc/ctxUserTaskList.inc</code> to define your tasks:</p>
+        <pre><code class="language-c">CTX_USERTASK( Hello_Task )
+CTX_USERTASK( Counter_Task )</code></pre>
+        
+        <h2>Step 2: Implement Task Functions</h2>
+        <p>Each task is a function that handles events via a switch statement:</p>
+        <pre><code class="language-c">#include "ctxAPI.h"
+#include &lt;stdio.h&gt;
+
+void Hello_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        printf("Hello_Task initialized\n");
+        ctxPostEvent(Hello_Task_ID, 1, 1000);
+        break;
+    case 1:
+        printf("Hello from task!\n");
+        ctxPostEvent(Hello_Task_ID, 1, 1000);
+        break;
+    }
+}
+
+static int count = 0;
+
+void Counter_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        printf("Counter_Task initialized\n");
+        ctxPostEvent(Counter_Task_ID, 1, 500);
+        break;
+    case 1:
+        printf("Count: %d\n", ++count);
+        ctxPostEvent(Counter_Task_ID, 1, 500);
+        break;
+    }
+}</code></pre>
+        
+        <h2>Step 3: Write main()</h2>
+        <pre><code class="language-c">int main(void)
+{
+    ctxInit();  /* Initialize kernel and call CTX_EV_INIT for all tasks */
+    ctxRun();   /* Run the event loop forever */
+    return 0;
+}</code></pre>
+        
+        <h2>Step 4: Implement Platform Functions</h2>
+        <p>For POSIX systems (Linux, macOS):</p>
+        <pre><code class="language-c">#include &lt;unistd.h&gt;
+#include &lt;stdlib.h&gt;
+
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    sleep(t / 1000);  /* Convert ms to seconds */
+    return t;
+}
+
+void _ctxSysAbort(void)
+{
+    exit(0);  /* Normal termination when queue is empty */
+}</code></pre>
+        
+        <h2>Complete Example</h2>
+        <pre><code class="language-c">/* main.c - Complete first program */
+#include "ctxAPI.h"
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* Platform functions */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    sleep(t / 1000);
+    return t;
+}
+
+void _ctxSysAbort(void)
+{
+    exit(0);
+}
+
+/* Tasks */
+void Hello_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        printf("Hello_Task initialized\n");
+        ctxPostEvent(Hello_Task_ID, 1, 1000);
+        break;
+    case 1:
+        printf("Hello from task!\n");
+        ctxPostEvent(Hello_Task_ID, 1, 1000);
+        break;
+    }
+}
+
+static int count = 0;
+
+void Counter_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        printf("Counter_Task initialized\n");
+        ctxPostEvent(Counter_Task_ID, 1, 500);
+        break;
+    case 1:
+        printf("Count: %d\n", ++count);
+        if (count >= 10)
+        {
+            printf("Done!\n");
+            return;  /* Stop posting, queue will empty */
+        }
+        ctxPostEvent(Counter_Task_ID, 1, 500);
+        break;
+    }
+}
+
+int main(void)
+{
+    ctxInit();
+    ctxRun();
+    return 0;
+}</code></pre>
+        
+        <h2>Expected Output</h2>
+        <pre><code>Hello_Task initialized
+Counter_Task initialized
+Count: 1
+Count: 2
+Hello from task!
+Count: 3
+Count: 4
+Hello from task!
+Count: 5
+...</code></pre>
+        
+        <p class="next-link"><a href="architecture.html">Next: Architecture →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

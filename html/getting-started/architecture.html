@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="index.html">Introduction</a></li>
+                <li><a href="installation.html">Installation</a></li>
+                <li><a href="first-program.html">First Program</a></li>
+                <li><a href="architecture.html" class="active">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Architecture</h1>
+        
+        <h2>System Overview</h2>
+        <img src="../diagrams/architecture.svg" alt="CoRTX Architecture" class="diagram">
+        <p>CoRTX consists of three main components: the task table, the event queue, and the event loop. Tasks are registered at compile time, events are posted at runtime, and the event loop dispatches them in time order.</p>
+        
+        <h2>Initialization Sequence</h2>
+        <ol>
+            <li><code>ctxInit()</code> initializes the event queue</li>
+            <li>For each registered task, posts <code>CTX_EV_INIT</code> (event ID 0)</li>
+            <li>Tasks handle init by setting up state and posting initial events</li>
+            <li><code>ctxRun()</code> begins the event loop</li>
+        </ol>
+        
+        <h2>Event Queue</h2>
+        <img src="../diagrams/event-queue.svg" alt="Event Queue" class="diagram">
+        <p>The event queue is a priority queue ordered by time. Events store a task ID, event ID, and delta time (time until this event relative to the previous event).</p>
+        
+        <h3>Delta Encoding</h3>
+        <p>Times are stored as deltas from the previous event, not absolute times. This saves space and simplifies time advancement:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Absolute Time</th>
+                    <th>Delta (stored)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Event A</td>
+                    <td>100ms</td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td>Event B</td>
+                    <td>150ms</td>
+                    <td>50</td>
+                </tr>
+                <tr>
+                    <td>Event C</td>
+                    <td>200ms</td>
+                    <td>50</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>When Event A fires, we simply remove it. Event B's delta (50) now represents time from "now".</p>
+        
+        <h2>Event Loop</h2>
+        <p>The <code>ctxRun()</code> function implements the main loop:</p>
+        <ol>
+            <li>Check if queue is empty; if so, call <code>_ctxSysAbort()</code></li>
+            <li>Get the head event's delta time</li>
+            <li>If delta > 0, call <code>_ctxSysDelay(delta)</code></li>
+            <li>Remove the head event from queue</li>
+            <li>Dispatch to the appropriate task handler</li>
+            <li>Repeat</li>
+        </ol>
+        
+        <h2>Memory Layout</h2>
+        <p>All CoRTX data structures are statically allocated:</p>
+        <pre><code class="language-c">/* Event structure */
+typedef struct {
+    CTX_TaskId   task;   /* Target task */
+    CTX_EventId  event;  /* Event identifier */
+    CTX_EvTime   delta;  /* Delta time from previous event */
+} CTX_Event_T;
+
+/* Global state */
+CTX_Event_T _ctxWaitingQ[CTX_QUEUE_LENGTH];  /* Event queue */
+uint8_t     _ctxQueueHead;                    /* Queue head index */
+uint8_t     _ctxQueueCount;                   /* Events in queue */
+
+/* Task table (generated from X-macro) */
+CTX_Task _ctxTaskTable[] = {
+    Button_Task,
+    UI_Task,
+    /* ... */
+};</code></pre>
+        
+        <p class="next-link"><a href="../guide/tasks.html">Next: Tasks →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>
