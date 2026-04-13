@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Types & Macros - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="kernel.html">Kernel</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="types.html" class="active">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Types & Macros</h1>
+        
+        <p>CoRTX defines several types and constants used throughout the API.</p>
+        
+        <h2>Type Definitions</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Defined In</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>CTX_TaskId</code></td>
+                    <td><code>uint8_t</code></td>
+                    <td>Task identifier (0-255)</td>
+                    <td><code>cortx.h</code></td>
+                </tr>
+                <tr>
+                    <td><code>CTX_EventId</code></td>
+                    <td><code>uint8_t</code></td>
+                    <td>Event identifier (0-255)</td>
+                    <td><code>cortx.h</code></td>
+                </tr>
+                <tr>
+                    <td><code>CTX_EvTime</code></td>
+                    <td><code>uint16_t</code></td>
+                    <td>Time value in ticks (0-65535)</td>
+                    <td><code>cortx.h</code></td>
+                </tr>
+                <tr>
+                    <td><code>CTX_Task</code></td>
+                    <td><code>void(*)(CTX_EventId)</code></td>
+                    <td>Task function pointer type</td>
+                    <td><code>cortx.h</code></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>CTX_Event_T</h2>
+        <p>Structure representing an event in the queue:</p>
+        <pre><code class="language-c">typedef struct CTX_Event_T
+{
+    CTX_TaskId   taskId;   /* Target task */
+    CTX_EventId  eventId;  /* Event identifier */
+    CTX_EvTime   evTime;   /* Delta time until dispatch */
+    uint8_t      next;     /* Queue linkage (internal) */
+} CTX_Event_T;</code></pre>
+        <p><strong>Defined in:</strong> <code>cortx.h</code></p>
+        <p><strong>Note:</strong> This structure is used internally by the kernel. Applications typically do not need to access it directly.</p>
+        
+        <h2>CTX_Task</h2>
+        <p>Function pointer type for task handlers:</p>
+        <pre><code class="language-c">typedef void (*CTX_Task)(CTX_EventId);</code></pre>
+        <p><strong>Defined in:</strong> <code>cortx.h</code></p>
+        <p>All task functions must conform to this signature:</p>
+        <pre><code class="language-c">void MyTask(CTX_EventId eventId)
+{
+    /* Handle events */
+}</code></pre>
+        
+        <h2>Constants</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                    <th>Defined In</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>CTX_EV_INIT</code></td>
+                    <td><code>0</code></td>
+                    <td>Initialization event sent to all tasks during <code>ctxInit()</code></td>
+                    <td><code>ctxAPI.h</code></td>
+                </tr>
+                <tr>
+                    <td><code>CTX_EV_IMMEDIATE</code></td>
+                    <td><code>0</code></td>
+                    <td>Delay value for immediate event dispatch</td>
+                    <td><code>ctxAPI.h</code></td>
+                </tr>
+                <tr>
+                    <td><code>CTX_QUEUE_LENGTH</code></td>
+                    <td><code>13</code></td>
+                    <td>Maximum number of pending events in the queue</td>
+                    <td><code>cortx.h</code></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>Usage Notes</h2>
+        
+        <h3>CTX_EV_INIT</h3>
+        <p>Every task must handle <code>CTX_EV_INIT</code>. It is guaranteed to be the first event delivered to each task:</p>
+        <pre><code class="language-c">void MyTask(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        /* Initialize task state */
+        break;
+    /* ... other events ... */
+    }
+}</code></pre>
+        
+        <h3>CTX_EV_IMMEDIATE</h3>
+        <p>Use <code>CTX_EV_IMMEDIATE</code> (or simply <code>0</code>) when posting events that should be dispatched as soon as possible:</p>
+        <pre><code class="language-c">ctxPostEvent(UI_Task_ID, EV_REFRESH, CTX_EV_IMMEDIATE);</code></pre>
+        
+        <h3>CTX_QUEUE_LENGTH</h3>
+        <p>The default queue length is 13 events. If your application requires more pending events, redefine this constant before including CoRTX headers:</p>
+        <pre><code class="language-c">#define CTX_QUEUE_LENGTH 32
+#include "cortx.h"</code></pre>
+        <p>Keep in mind that each event slot consumes memory. On memory-constrained systems, choose the smallest queue size that meets your application's needs.</p>
+        
+        <p class="next-link"><a href="../examples/index.html">Next: Examples Overview →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

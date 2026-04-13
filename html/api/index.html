@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Overview - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="index.html" class="active">Overview</a></li>
+                <li><a href="kernel.html">Kernel</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>API Overview</h1>
+        
+        <p>CoRTX provides a minimal API for building event-driven applications. The entire public interface consists of just four functions.</p>
+        
+        <h2>Include Instructions</h2>
+        <p>To use the CoRTX API, include the public header:</p>
+        <pre><code class="language-c">#include "ctxAPI.h"</code></pre>
+        
+        <h2>API at a Glance</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Function</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><a href="kernel.html#ctxInit"><code>ctxInit()</code></a></td>
+                    <td>Initialize the kernel and all tasks</td>
+                </tr>
+                <tr>
+                    <td><a href="kernel.html#ctxRun"><code>ctxRun()</code></a></td>
+                    <td>Start the main event loop (never returns)</td>
+                </tr>
+                <tr>
+                    <td><a href="events.html#ctxPostEvent"><code>ctxPostEvent()</code></a></td>
+                    <td>Post an event to a task with optional delay</td>
+                </tr>
+                <tr>
+                    <td><a href="events.html#ctxCancelEvent"><code>ctxCancelEvent()</code></a></td>
+                    <td>Cancel a pending event</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>Naming Conventions</h2>
+        <p>CoRTX follows consistent naming conventions throughout the codebase:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Prefix</th>
+                    <th>Usage</th>
+                    <th>Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>ctx</code></td>
+                    <td>Public API functions</td>
+                    <td><code>ctxInit</code>, <code>ctxPostEvent</code></td>
+                </tr>
+                <tr>
+                    <td><code>_ctx</code></td>
+                    <td>Internal functions and globals</td>
+                    <td><code>_ctxProcessNextEvent</code>, <code>_ctxWaitingQ</code></td>
+                </tr>
+                <tr>
+                    <td><code>CTX_</code></td>
+                    <td>Types and constants</td>
+                    <td><code>CTX_TaskId</code>, <code>CTX_EV_INIT</code></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>Detailed Documentation</h2>
+        <ul>
+            <li><a href="kernel.html">Kernel Functions</a> - <code>ctxInit()</code> and <code>ctxRun()</code></li>
+            <li><a href="events.html">Event Functions</a> - <code>ctxPostEvent()</code> and <code>ctxCancelEvent()</code></li>
+            <li><a href="types.html">Types & Macros</a> - Type definitions and constants</li>
+        </ul>
+        
+        <p class="next-link"><a href="kernel.html">Next: Kernel →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

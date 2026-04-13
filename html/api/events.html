@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events API - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="kernel.html">Kernel</a></li>
+                <li><a href="events.html" class="active">Events</a></li>
+                <li><a href="types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Events API</h1>
+        
+        <p>The events API provides functions for posting and canceling events in the CoRTX event queue.</p>
+        
+        <h2 id="ctxPostEvent">ctxPostEvent</h2>
+        
+        <h3>Signature</h3>
+        <pre><code class="language-c">bool ctxPostEvent(CTX_TaskId taskId, CTX_EventId eventId, CTX_EvTime delay);</code></pre>
+        
+        <h3>Description</h3>
+        <p>Posts an event to the specified task. The event is inserted into the priority queue and will be dispatched after the specified delay.</p>
+        
+        <h3>Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>taskId</code></td>
+                    <td><code>CTX_TaskId</code></td>
+                    <td>Target task identifier (use <code>TaskName_ID</code>)</td>
+                </tr>
+                <tr>
+                    <td><code>eventId</code></td>
+                    <td><code>CTX_EventId</code></td>
+                    <td>Event identifier (application-defined, 0-255)</td>
+                </tr>
+                <tr>
+                    <td><code>delay</code></td>
+                    <td><code>CTX_EvTime</code></td>
+                    <td>Delay in ticks before dispatch (0 = immediate)</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Return Value</h3>
+        <ul>
+            <li><code>true</code> - Event was successfully posted to the queue</li>
+            <li><code>false</code> - Queue is full, event was not posted</li>
+        </ul>
+        
+        <h3>Examples</h3>
+        
+        <h4>Immediate Event</h4>
+        <pre><code class="language-c">/* Post event for immediate dispatch */
+ctxPostEvent(UI_Task_ID, EV_REFRESH, CTX_EV_IMMEDIATE);</code></pre>
+        
+        <h4>Delayed Event</h4>
+        <pre><code class="language-c">/* Post event to fire after 1000 ticks */
+ctxPostEvent(Sensor_Task_ID, EV_SAMPLE, 1000);</code></pre>
+        
+        <h4>Self-Posting (Periodic Task)</h4>
+        <pre><code class="language-c">void Blink_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        led_off();
+        ctxPostEvent(Blink_Task_ID, EV_TOGGLE, 500);
+        break;
+        
+    case EV_TOGGLE:
+        led_toggle();
+        /* Re-post to self for periodic execution */
+        ctxPostEvent(Blink_Task_ID, EV_TOGGLE, 500);
+        break;
+    }
+}</code></pre>
+        
+        <h4>Handling Queue Full</h4>
+        <pre><code class="language-c">if (!ctxPostEvent(Logger_Task_ID, EV_LOG, 0))
+{
+    /* Queue full - handle error */
+    error_count++;
+}</code></pre>
+        
+        <h2 id="ctxCancelEvent">ctxCancelEvent</h2>
+        
+        <h3>Signature</h3>
+        <pre><code class="language-c">bool ctxCancelEvent(CTX_TaskId taskId, CTX_EventId eventId);</code></pre>
+        
+        <h3>Description</h3>
+        <p>Cancels a pending event in the queue. If multiple events match the specified task and event IDs, only the first matching event is canceled.</p>
+        
+        <h3>Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>taskId</code></td>
+                    <td><code>CTX_TaskId</code></td>
+                    <td>Target task identifier</td>
+                </tr>
+                <tr>
+                    <td><code>eventId</code></td>
+                    <td><code>CTX_EventId</code></td>
+                    <td>Event identifier to cancel</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Return Value</h3>
+        <ul>
+            <li><code>true</code> - Event was found and canceled</li>
+            <li><code>false</code> - Event was not found in the queue</li>
+        </ul>
+        
+        <h3>Examples</h3>
+        
+        <h4>Cancel Pending Timeout</h4>
+        <pre><code class="language-c">void Comm_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case EV_SEND:
+        /* Start transmission and set timeout */
+        start_transmission();
+        ctxPostEvent(Comm_Task_ID, EV_TIMEOUT, 5000);
+        break;
+        
+    case EV_ACK_RECEIVED:
+        /* Response received - cancel the timeout */
+        ctxCancelEvent(Comm_Task_ID, EV_TIMEOUT);
+        process_response();
+        break;
+        
+    case EV_TIMEOUT:
+        /* No response - handle timeout */
+        handle_timeout();
+        break;
+    }
+}</code></pre>
+        
+        <h4>Debouncing Input</h4>
+        <pre><code class="language-c">void Button_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case EV_BUTTON_CHANGED:
+        /* Cancel any pending debounce event */
+        ctxCancelEvent(Button_Task_ID, EV_DEBOUNCE);
+        /* Start new debounce timer */
+        ctxPostEvent(Button_Task_ID, EV_DEBOUNCE, 50);
+        break;
+        
+    case EV_DEBOUNCE:
+        /* Debounce complete - read stable state */
+        process_button_state();
+        break;
+    }
+}</code></pre>
+        
+        <p class="next-link"><a href="types.html">Next: Types & Macros →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

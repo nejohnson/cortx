@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kernel API - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="kernel.html" class="active">Kernel</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Kernel API</h1>
+        
+        <p>The kernel API provides two functions for initializing and running the CoRTX event loop.</p>
+        
+        <h2 id="ctxInit">ctxInit</h2>
+        
+        <h3>Signature</h3>
+        <pre><code class="language-c">void ctxInit(void);</code></pre>
+        
+        <h3>Description</h3>
+        <p>Initializes the CoRTX kernel. This function performs two critical operations:</p>
+        <ol>
+            <li>Initializes the event queue to an empty state</li>
+            <li>Calls each registered task with the <code>CTX_EV_INIT</code> event</li>
+        </ol>
+        <p>During initialization, tasks typically set up their internal state and post their first events to begin operation.</p>
+        
+        <h3>When to Call</h3>
+        <p>Call <code>ctxInit()</code> exactly once at program startup, before calling <code>ctxRun()</code>. It should be called after any platform-specific hardware initialization but before the main event loop begins.</p>
+        
+        <h3>Example</h3>
+        <pre><code class="language-c">#include "ctxAPI.h"
+
+int main(void)
+{
+    /* Platform-specific hardware setup */
+    platform_init();
+    
+    /* Initialize CoRTX kernel and tasks */
+    ctxInit();
+    
+    /* Start the event loop */
+    ctxRun();
+    
+    /* Never reached */
+    return 0;
+}</code></pre>
+        
+        <h2 id="ctxRun">ctxRun</h2>
+        
+        <h3>Signature</h3>
+        <pre><code class="language-c">void ctxRun(void);</code></pre>
+        
+        <h3>Description</h3>
+        <p>Starts the main event loop. This function processes events from the queue in priority order, dispatching each event to its target task.</p>
+        
+        <h3>Behavior</h3>
+        <p><code>ctxRun()</code> operates as an infinite loop:</p>
+        <ol>
+            <li>Extract the next event from the priority queue</li>
+            <li>Wait for the event's scheduled time (if delayed)</li>
+            <li>Dispatch the event to the target task</li>
+            <li>Repeat from step 1</li>
+        </ol>
+        <p>If the event queue becomes empty, <code>ctxRun()</code> calls the platform-specific <code>_ctxSysAbort()</code> function. This may indicate normal shutdown or an error condition depending on your application design.</p>
+        
+        <h3>Important Notes</h3>
+        <ul>
+            <li><strong>Never returns:</strong> Under normal operation, <code>ctxRun()</code> runs indefinitely</li>
+            <li><strong>Non-preemptive:</strong> Events are processed to completion before the next event is dispatched</li>
+            <li><strong>Priority-based:</strong> Events are ordered by their scheduled execution time</li>
+        </ul>
+        
+        <h3>Example</h3>
+        <pre><code class="language-c">#include "ctxAPI.h"
+
+int main(void)
+{
+    ctxInit();
+    
+    /* This call never returns */
+    ctxRun();
+    
+    /* Code here is unreachable */
+    return 0;
+}</code></pre>
+        
+        <p class="next-link"><a href="events.html">Next: Events →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>
