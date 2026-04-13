@@ -97,14 +97,14 @@
                     <td>Thousands of lines</td>
                 </tr>
                 <tr>
-                    <td>Timing guarantees</td>
-                    <td>Soft real-time</td>
-                    <td>Hard real-time possible</td>
+                    <td>Timing behavior</td>
+                    <td>Predictable, deterministic</td>
+                    <td>Variable due to preemption</td>
                 </tr>
                 <tr>
                     <td>Complexity</td>
                     <td>Simple mental model</td>
-                    <td>Race conditions, deadlocks</td>
+                    <td>Race conditions, deadlocks, priority inversion</td>
                 </tr>
             </tbody>
         </table>
@@ -112,20 +112,19 @@
         <h2>When to Use CoRTX</h2>
         <h3>Ideal For</h3>
         <ul>
+            <li>Hard real-time systems requiring predictable, deterministic execution</li>
             <li>8-bit and small 32-bit microcontrollers</li>
             <li>Systems with less than 1KB of RAM</li>
             <li>Battery-powered devices</li>
             <li>Simple control systems and state machines</li>
-            <li>Projects where simplicity trumps features</li>
-            <li>Educational and learning environments</li>
+            <li>Projects where simplicity and auditability matter</li>
         </ul>
         
         <h3>Not Suitable For</h3>
         <ul>
-            <li>Hard real-time requirements with strict deadlines</li>
-            <li>Systems requiring preemption of long-running tasks</li>
-            <li>Complex multi-core systems</li>
-            <li>Applications needing priority inversion handling</li>
+            <li>Systems with long-running computations that can't be broken into short steps</li>
+            <li>Applications requiring true concurrency (tasks must yield to let others run)</li>
+            <li>Multi-core systems</li>
         </ul>
         
         <h2>Key Features</h2>
