@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoRTX Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="getting-started/index.html">Introduction</a></li>
+                <li><a href="getting-started/installation.html">Installation</a></li>
+                <li><a href="getting-started/first-program.html">First Program</a></li>
+                <li><a href="getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="guide/tasks.html">Tasks</a></li>
+                <li><a href="guide/events.html">Events</a></li>
+                <li><a href="guide/timing.html">Timing</a></li>
+                <li><a href="guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="api/index.html">Overview</a></li>
+                <li><a href="api/kernel.html">Kernel</a></li>
+                <li><a href="api/events.html">Events</a></li>
+                <li><a href="api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="examples/index.html">Overview</a></li>
+                <li><a href="examples/blinky.html">Blinky</a></li>
+                <li><a href="examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <div class="hero">
+            <h1>CoRTX</h1>
+            <p class="tagline">A Lightweight Cooperative Multitasking OS for Tiny Embedded Systems</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <h3>Minimal Footprint</h3>
+                <p>~150 lines of kernel code. Perfect for 8-bit microcontrollers and resource-constrained systems.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Simple Model</h3>
+                <p>No threads, no preemption. Tasks cooperate via an event queue with delta-encoded timing.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Zero Malloc</h3>
+                <p>All memory statically allocated at compile time. No heap, no fragmentation.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Easy Porting</h3>
+                <p>Implement just two platform functions to run on any target.</p>
+            </div>
+        </div>
+        
+        <h2>Quick Example</h2>
+        <pre><code class="language-c">#include "ctxAPI.h"
+
+void Blinky_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        LED_Init();
+        ctxPostEvent(Blinky_Task_ID, 1, 500);
+        break;
+    case 1:
+        LED_Toggle();
+        ctxPostEvent(Blinky_Task_ID, 1, 500);
+        break;
+    }
+}
+
+int main(void)
+{
+    ctxInit();
+    ctxRun();
+}</code></pre>
+        
+        <div class="cta">
+            <a href="getting-started/index.html" class="button">Get Started</a>
+            <a href="api/index.html" class="button button-secondary">API Reference</a>
+        </div>
+    </main>
+    
+    <script src="navigation.js"></script>
+    <script src="search.js"></script>
+</body>
+</html>
