@@ -50,3 +50,9 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Test artifacts
+test/all_tests
+test/coverage/
+*.gcno
+*.gcda
