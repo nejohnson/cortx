@@ -84,5 +84,18 @@ int main(void) {
     RUN_TEST(test_ctxWait_loops_until_complete);
     RUN_TEST(test_ctxWait_handles_overshoot);
 
+    /* Integration: event_flow tests */
+    extern void test_event_flow_post_process_receive(void);
+    extern void test_event_flow_self_posting_task(void);
+    extern void test_event_flow_cross_task_posting(void);
+    extern void test_event_flow_post_during_handler(void);
+    extern void test_event_flow_multiple_tasks_interleaved(void);
+
+    RUN_TEST(test_event_flow_post_process_receive);
+    RUN_TEST(test_event_flow_self_posting_task);
+    RUN_TEST(test_event_flow_cross_task_posting);
+    RUN_TEST(test_event_flow_post_during_handler);
+    RUN_TEST(test_event_flow_multiple_tasks_interleaved);
+
     return UNITY_END();
 }
