@@ -82,12 +82,30 @@ function initSearch() {
 }
 
 function getBasePath() {
-    const path = window.location.pathname;
-    const depth = (path.match(/\//g) || []).length - 1;
-    if (path.endsWith('index.html') || path.endsWith('/')) {
-        return depth > 1 ? '../'.repeat(depth - 1) : '';
+    // Determine depth by checking if we're in a subdirectory
+    // Look at the current page's script src to determine relative path
+    const scripts = document.getElementsByTagName('script');
+    for (let i = 0; i < scripts.length; i++) {
+        const src = scripts[i].src;
+        if (src.includes('search.js')) {
+            if (src.includes('../search.js')) {
+                return '../';
+            }
+            return '';
+        }
     }
-    return '../'.repeat(depth);
+    // Fallback: check if style.css link uses ../
+    const links = document.getElementsByTagName('link');
+    for (let i = 0; i < links.length; i++) {
+        const href = links[i].href;
+        if (href.includes('style.css')) {
+            if (href.includes('../style.css')) {
+                return '../';
+            }
+            return '';
+        }
+    }
+    return '';
 }
 
 document.addEventListener('DOMContentLoaded', initSearch);
