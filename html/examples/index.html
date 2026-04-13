@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examples - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="index.html" class="active">Overview</a></li>
+                <li><a href="blinky.html">Blinky</a></li>
+                <li><a href="state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Examples</h1>
+        
+        <p>This section contains complete, working examples that demonstrate CoRTX patterns and techniques. Each example includes full source code that you can compile and run.</p>
+        
+        <h2>Available Examples</h2>
+        
+        <div class="example-card">
+            <h3><a href="blinky.html">Blinky</a></h3>
+            <p>The classic embedded "Hello World" - a simple periodic LED blink using a self-posting task. This example demonstrates:</p>
+            <ul>
+                <li>Task registration with the X-macro pattern</li>
+                <li>Periodic execution via self-posting events</li>
+                <li>Platform abstraction for hardware access</li>
+                <li>Minimal complete CoRTX application structure</li>
+            </ul>
+        </div>
+        
+        <div class="example-card">
+            <h3><a href="state-machine.html">State Machine</a></h3>
+            <p>An event-driven state machine showing multi-state task behavior. This example demonstrates:</p>
+            <ul>
+                <li>State storage in static variables</li>
+                <li>Event-driven state transitions</li>
+                <li>Inter-task communication via events</li>
+                <li>Timeout handling and cancellation</li>
+            </ul>
+        </div>
+        
+        <h2>Running the Examples</h2>
+        <p>Each example includes a complete <code>main.c</code> with platform stubs for host testing. To run an example:</p>
+        <pre><code class="language-bash"># Create a new directory for the example
+mkdir blinky && cd blinky
+
+# Copy the example code to main.c
+# (see individual example pages for full source)
+
+# Compile with gcc
+gcc -I/path/to/cortx/inc -o example main.c \
+    /path/to/cortx/src/*.c
+
+# Run
+./example</code></pre>
+        
+        <p>For real hardware, replace the platform stubs (<code>_ctxSysDelay</code>, <code>_ctxSysAbort</code>, and any hardware functions) with your platform-specific implementations.</p>
+        
+        <p class="next-link"><a href="blinky.html">Next: Blinky Example →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

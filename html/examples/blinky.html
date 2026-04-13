@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blinky Example - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="blinky.html" class="active">Blinky</a></li>
+                <li><a href="state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Blinky Example</h1>
+        
+        <h2>Overview</h2>
+        <p>This example implements the classic embedded "Hello World" - an LED that blinks on and off at a fixed rate. It demonstrates the core CoRTX pattern of a task that posts events to itself to create periodic behavior.</p>
+        
+        <h2>Concept</h2>
+        <p>The Blinky task uses a simple self-posting pattern:</p>
+        <ol>
+            <li>On <code>CTX_EV_INIT</code>, initialize the LED and post the first <code>EV_TOGGLE</code> event</li>
+            <li>On <code>EV_TOGGLE</code>, toggle the LED state and post another <code>EV_TOGGLE</code> with a delay</li>
+            <li>The cycle repeats indefinitely</li>
+        </ol>
+        
+        <pre><code class="language-text">┌─────────────┐     500ms      ┌─────────────┐     500ms
+│  EV_TOGGLE  │───────────────▶│  EV_TOGGLE  │───────────────▶ ...
+│  LED ON     │                │  LED OFF    │
+└─────────────┘                └─────────────┘</code></pre>
+        
+        <h2>Complete Code</h2>
+        
+        <h3>Task Registration (ctxUserTaskList.inc)</h3>
+        <pre><code class="language-c">/* inc/ctxUserTaskList.inc */
+CTX_USERTASK( Blinky_Task )</code></pre>
+        
+        <h3>Main Application (main.c)</h3>
+        <pre><code class="language-c">/* CoRTX Blinky Example */
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+#ifdef _WIN32
+#include &lt;windows.h&gt;
+#else
+#include &lt;unistd.h&gt;
+#endif
+
+#include "ctxAPI.h"
+
+/* Event IDs for Blinky_Task */
+#define EV_TOGGLE  1
+
+/* Blink interval in milliseconds */
+#define BLINK_INTERVAL  500
+
+/* LED state */
+static bool led_on = false;
+
+/* Platform: LED control */
+static void led_init(void)
+{
+    led_on = false;
+    printf("[LED] Initialized (OFF)\n");
+}
+
+static void led_toggle(void)
+{
+    led_on = !led_on;
+    printf("[LED] %s\n", led_on ? "ON " : "OFF");
+}
+
+/* Blinky Task Implementation */
+void Blinky_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        led_init();
+        ctxPostEvent(Blinky_Task_ID, EV_TOGGLE, BLINK_INTERVAL);
+        break;
+
+    case EV_TOGGLE:
+        led_toggle();
+        ctxPostEvent(Blinky_Task_ID, EV_TOGGLE, BLINK_INTERVAL);
+        break;
+    }
+}
+
+/* Platform: System delay */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+#ifdef _WIN32
+    Sleep(t);
+#else
+    usleep(t * 1000);
+#endif
+    return t;
+}
+
+/* Platform: System abort (called when queue empty) */
+void _ctxSysAbort(void)
+{
+    printf("[SYSTEM] Event queue empty - shutting down\n");
+}
+
+/* Main entry point */
+int main(void)
+{
+    printf("CoRTX Blinky Example\n");
+    printf("====================\n\n");
+
+    ctxInit();
+    ctxRun();
+
+    return 0;
+}</code></pre>
+        
+        <h2>Code Walkthrough</h2>
+        
+        <h3>Task Registration</h3>
+        <p>The single line in <code>ctxUserTaskList.inc</code> registers our task. The X-macro system automatically creates <code>Blinky_Task_ID</code> and adds our task to the dispatch table.</p>
+        
+        <h3>Event Definition</h3>
+        <pre><code class="language-c">#define EV_TOGGLE  1</code></pre>
+        <p>Event ID 0 is reserved for <code>CTX_EV_INIT</code>. User events start at 1. Each task has its own event ID namespace, so multiple tasks can each define <code>EV_TOGGLE = 1</code> without conflict.</p>
+        
+        <h3>Initialization</h3>
+        <pre><code class="language-c">case CTX_EV_INIT:
+    led_init();
+    ctxPostEvent(Blinky_Task_ID, EV_TOGGLE, BLINK_INTERVAL);
+    break;</code></pre>
+        <p>When <code>ctxInit()</code> runs, it sends <code>CTX_EV_INIT</code> to all registered tasks. Here we initialize the LED hardware and post the first toggle event with a delay. This "primes the pump" for periodic execution.</p>
+        
+        <h3>Periodic Execution</h3>
+        <pre><code class="language-c">case EV_TOGGLE:
+    led_toggle();
+    ctxPostEvent(Blinky_Task_ID, EV_TOGGLE, BLINK_INTERVAL);
+    break;</code></pre>
+        <p>Each time <code>EV_TOGGLE</code> fires, we toggle the LED and immediately post another toggle event. The delay parameter (<code>BLINK_INTERVAL</code>) determines the blink rate.</p>
+        
+        <h3>Platform Stubs</h3>
+        <p>The two platform functions are implemented for host testing:</p>
+        <ul>
+            <li><code>_ctxSysDelay()</code> - Uses <code>usleep()</code> (POSIX) or <code>Sleep()</code> (Windows)</li>
+            <li><code>_ctxSysAbort()</code> - Prints a message (on real hardware, might enter low-power mode)</li>
+        </ul>
+        
+        <h2>Variations</h2>
+        
+        <h3>Variable Blink Rate</h3>
+        <p>Use different delays for ON and OFF states:</p>
+        <pre><code class="language-c">#define EV_LED_ON   1
+#define EV_LED_OFF  2
+
+void Blinky_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        led_off();
+        ctxPostEvent(Blinky_Task_ID, EV_LED_ON, 100);
+        break;
+
+    case EV_LED_ON:
+        led_on();
+        ctxPostEvent(Blinky_Task_ID, EV_LED_OFF, 900);  /* ON for 100ms */
+        break;
+
+    case EV_LED_OFF:
+        led_off();
+        ctxPostEvent(Blinky_Task_ID, EV_LED_ON, 100);   /* OFF for 900ms */
+        break;
+    }
+}</code></pre>
+        
+        <h3>Multiple LEDs</h3>
+        <p>Register multiple tasks with different intervals:</p>
+        <pre><code class="language-c">/* ctxUserTaskList.inc */
+CTX_USERTASK( LED1_Task )
+CTX_USERTASK( LED2_Task )
+CTX_USERTASK( LED3_Task )</code></pre>
+        <p>Each task controls its own LED with its own timing. CoRTX handles the interleaved scheduling automatically.</p>
+        
+        <h3>Blink Count Limit</h3>
+        <p>Stop after a fixed number of blinks:</p>
+        <pre><code class="language-c">void Blinky_Task(CTX_EventId id)
+{
+    static uint8_t count;
+
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        count = 0;
+        led_init();
+        ctxPostEvent(Blinky_Task_ID, EV_TOGGLE, BLINK_INTERVAL);
+        break;
+
+    case EV_TOGGLE:
+        led_toggle();
+        count++;
+        if (count < 20)  /* Stop after 10 complete blink cycles */
+        {
+            ctxPostEvent(Blinky_Task_ID, EV_TOGGLE, BLINK_INTERVAL);
+        }
+        break;
+    }
+}</code></pre>
+        
+        <p class="next-link"><a href="state-machine.html">Next: State Machine Example →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

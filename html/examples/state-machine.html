@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Machine Example - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="../guide/tasks.html">Tasks</a></li>
+                <li><a href="../guide/events.html">Events</a></li>
+                <li><a href="../guide/timing.html">Timing</a></li>
+                <li><a href="../guide/porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="blinky.html">Blinky</a></li>
+                <li><a href="state-machine.html" class="active">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>State Machine Example</h1>
+        
+        <h2>Overview</h2>
+        <p>This example implements an event-driven state machine - a common embedded pattern where a task's behavior depends on both the incoming event and its current state. We'll build a simple motor controller with IDLE, RUNNING, and STOPPING states.</p>
+        
+        <h2>Concept</h2>
+        <p>State machines in CoRTX use a static variable to track state across event invocations. The task handler switches on both state and event to determine behavior:</p>
+        <pre><code class="language-c">void StateMachine_Task(CTX_EventId ev)
+{
+    static State_T state = STATE_IDLE;
+    
+    switch (state)
+    {
+    case STATE_IDLE:
+        switch (ev) { /* handle events in IDLE */ }
+        break;
+    case STATE_ACTIVE:
+        switch (ev) { /* handle events in ACTIVE */ }
+        break;
+    }
+}</code></pre>
+        
+        <h2>State Diagram</h2>
+        <pre><code class="language-text">                    EV_START
+           ┌─────────────────────────┐
+           │                         ▼
+     ┌───────────┐            ┌───────────┐
+     │           │            │           │
+     │   IDLE    │            │  RUNNING  │◀─┐
+     │           │            │           │  │ EV_TIMEOUT
+     └───────────┘            └───────────┘──┘ (restart timer)
+           ▲                         │
+           │                         │ EV_STOP
+           │      ┌───────────┐      │
+           │      │           │      │
+           └──────│ STOPPING  │◀─────┘
+         EV_DONE  │           │
+                  └───────────┘
+                         │
+                         │ EV_TIMEOUT
+                         ▼
+                  (post EV_DONE)</code></pre>
+        
+        <h2>States and Events</h2>
+        
+        <table>
+            <thead>
+                <tr><th>State</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>STATE_IDLE</code></td><td>Motor stopped, waiting for start command</td></tr>
+                <tr><td><code>STATE_RUNNING</code></td><td>Motor running, periodic status checks</td></tr>
+                <tr><td><code>STATE_STOPPING</code></td><td>Motor decelerating, waiting for full stop</td></tr>
+            </tbody>
+        </table>
+        
+        <table>
+            <thead>
+                <tr><th>Event</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>EV_START</code></td><td>Command to start motor</td></tr>
+                <tr><td><code>EV_STOP</code></td><td>Command to stop motor</td></tr>
+                <tr><td><code>EV_TIMEOUT</code></td><td>Periodic timer expired</td></tr>
+                <tr><td><code>EV_DONE</code></td><td>Stop sequence complete</td></tr>
+            </tbody>
+        </table>
+        
+        <h2>Complete Code</h2>
+        
+        <h3>Task Registration (ctxUserTaskList.inc)</h3>
+        <pre><code class="language-c">/* inc/ctxUserTaskList.inc */
+CTX_USERTASK( Motor_Task )
+CTX_USERTASK( Button_Task )</code></pre>
+        
+        <h3>Main Application (main.c)</h3>
+        <pre><code class="language-c">/* CoRTX State Machine Example - Motor Controller */
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+#ifdef _WIN32
+#include &lt;windows.h&gt;
+#else
+#include &lt;unistd.h&gt;
+#endif
+
+#include "ctxAPI.h"
+
+/* Motor_Task Events */
+#define EV_START    1
+#define EV_STOP     2
+#define EV_TIMEOUT  3
+#define EV_DONE     4
+
+/* Button_Task Events */
+#define EV_POLL     1
+
+/* Motor states */
+typedef enum {
+    STATE_IDLE,
+    STATE_RUNNING,
+    STATE_STOPPING
+} MotorState_T;
+
+/* Timing constants (ms) */
+#define MOTOR_CHECK_INTERVAL  500
+#define MOTOR_STOP_DELAY      1000
+#define BUTTON_POLL_INTERVAL  100
+
+/* Simulated button state (toggled for demo) */
+static int button_press_count = 0;
+
+/* Motor hardware abstraction */
+static void motor_start(void)
+{
+    printf("[MOTOR] Starting...\n");
+}
+
+static void motor_stop(void)
+{
+    printf("[MOTOR] Stopping...\n");
+}
+
+static void motor_status(void)
+{
+    printf("[MOTOR] Running - status OK\n");
+}
+
+/*
+ * Motor_Task - State machine implementation
+ */
+void Motor_Task(CTX_EventId ev)
+{
+    static MotorState_T state = STATE_IDLE;
+
+    switch (state)
+    {
+    case STATE_IDLE:
+        switch (ev)
+        {
+        case CTX_EV_INIT:
+            printf("[MOTOR] Initialized in IDLE state\n");
+            break;
+
+        case EV_START:
+            printf("[MOTOR] IDLE -> RUNNING\n");
+            motor_start();
+            state = STATE_RUNNING;
+            /* Start periodic status check */
+            ctxPostEvent(Motor_Task_ID, EV_TIMEOUT, MOTOR_CHECK_INTERVAL);
+            break;
+
+        case EV_STOP:
+            /* Already stopped, ignore */
+            break;
+        }
+        break;
+
+    case STATE_RUNNING:
+        switch (ev)
+        {
+        case EV_STOP:
+            printf("[MOTOR] RUNNING -> STOPPING\n");
+            motor_stop();
+            state = STATE_STOPPING;
+            /* Cancel any pending status check */
+            ctxCancelEvent(Motor_Task_ID, EV_TIMEOUT);
+            /* Schedule stop completion */
+            ctxPostEvent(Motor_Task_ID, EV_TIMEOUT, MOTOR_STOP_DELAY);
+            break;
+
+        case EV_TIMEOUT:
+            motor_status();
+            /* Continue periodic checks */
+            ctxPostEvent(Motor_Task_ID, EV_TIMEOUT, MOTOR_CHECK_INTERVAL);
+            break;
+
+        case EV_START:
+            /* Already running, ignore */
+            break;
+        }
+        break;
+
+    case STATE_STOPPING:
+        switch (ev)
+        {
+        case EV_TIMEOUT:
+            printf("[MOTOR] Stop complete\n");
+            ctxPostEvent(Motor_Task_ID, EV_DONE, CTX_EV_IMMEDIATE);
+            break;
+
+        case EV_DONE:
+            printf("[MOTOR] STOPPING -> IDLE\n");
+            state = STATE_IDLE;
+            break;
+
+        case EV_START:
+        case EV_STOP:
+            /* Ignore commands while stopping */
+            printf("[MOTOR] Busy stopping, command ignored\n");
+            break;
+        }
+        break;
+    }
+}
+
+/*
+ * Button_Task - Simulates button input to control motor
+ * Sends EV_START on first press, EV_STOP on second, etc.
+ */
+void Button_Task(CTX_EventId ev)
+{
+    switch (ev)
+    {
+    case CTX_EV_INIT:
+        printf("[BUTTON] Initialized - polling for input\n");
+        ctxPostEvent(Button_Task_ID, EV_POLL, BUTTON_POLL_INTERVAL);
+        break;
+
+    case EV_POLL:
+        button_press_count++;
+        
+        /* Simulate button press every 2 seconds (20 polls) */
+        if (button_press_count % 20 == 0)
+        {
+            if ((button_press_count / 20) % 2 == 1)
+            {
+                printf("[BUTTON] START pressed\n");
+                ctxPostEvent(Motor_Task_ID, EV_START, CTX_EV_IMMEDIATE);
+            }
+            else
+            {
+                printf("[BUTTON] STOP pressed\n");
+                ctxPostEvent(Motor_Task_ID, EV_STOP, CTX_EV_IMMEDIATE);
+            }
+        }
+        
+        /* Stop demo after 4 button presses */
+        if (button_press_count < 80)
+        {
+            ctxPostEvent(Button_Task_ID, EV_POLL, BUTTON_POLL_INTERVAL);
+        }
+        else
+        {
+            printf("[BUTTON] Demo complete\n");
+        }
+        break;
+    }
+}
+
+/* Platform: System delay */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+#ifdef _WIN32
+    Sleep(t);
+#else
+    usleep(t * 1000);
+#endif
+    return t;
+}
+
+/* Platform: System abort */
+void _ctxSysAbort(void)
+{
+    printf("\n[SYSTEM] Event queue empty - shutting down\n");
+}
+
+/* Main entry point */
+int main(void)
+{
+    printf("CoRTX State Machine Example\n");
+    printf("===========================\n\n");
+
+    ctxInit();
+    ctxRun();
+
+    return 0;
+}</code></pre>
+        
+        <h2>Code Walkthrough</h2>
+        
+        <h3>State Variable</h3>
+        <pre><code class="language-c">static MotorState_T state = STATE_IDLE;</code></pre>
+        <p>The <code>static</code> keyword is essential - it preserves state between task invocations. Each call to <code>Motor_Task()</code> sees the same state variable.</p>
+        
+        <h3>State-Event Matrix</h3>
+        <p>The nested switch structure implements a state-event matrix. The outer switch selects behavior based on current state, the inner switch handles specific events:</p>
+        <pre><code class="language-c">switch (state)           /* What state am I in? */
+{
+case STATE_RUNNING:
+    switch (ev)          /* What event occurred? */
+    {
+    case EV_STOP:
+        /* Handle STOP while RUNNING */
+        break;
+    }
+    break;
+}</code></pre>
+        
+        <h3>State Transitions</h3>
+        <p>Transitions update the state variable and may post events:</p>
+        <pre><code class="language-c">case EV_STOP:
+    printf("[MOTOR] RUNNING -> STOPPING\n");
+    motor_stop();
+    state = STATE_STOPPING;           /* State transition */
+    ctxCancelEvent(Motor_Task_ID, EV_TIMEOUT);  /* Cancel pending */
+    ctxPostEvent(Motor_Task_ID, EV_TIMEOUT, MOTOR_STOP_DELAY);
+    break;</code></pre>
+        
+        <h3>Inter-Task Communication</h3>
+        <p>Button_Task sends events to Motor_Task by specifying its task ID:</p>
+        <pre><code class="language-c">/* Button_Task posting to Motor_Task */
+ctxPostEvent(Motor_Task_ID, EV_START, CTX_EV_IMMEDIATE);</code></pre>
+        <p>The <code>CTX_EV_IMMEDIATE</code> delay (value 0) means the event is processed as soon as possible - after any currently pending events with earlier deadlines.</p>
+        
+        <h3>Event Cancellation</h3>
+        <p>When transitioning from RUNNING to STOPPING, we cancel the periodic status check:</p>
+        <pre><code class="language-c">ctxCancelEvent(Motor_Task_ID, EV_TIMEOUT);</code></pre>
+        <p>This prevents the old timeout from firing in the new state where it has different meaning.</p>
+        
+        <h2>Design Patterns</h2>
+        
+        <h3>Entry/Exit Actions</h3>
+        <p>Perform actions when entering or leaving a state by adding code at transition points:</p>
+        <pre><code class="language-c">case EV_START:
+    /* Exit IDLE: nothing to do */
+    
+    /* Transition */
+    state = STATE_RUNNING;
+    
+    /* Enter RUNNING */
+    motor_start();
+    ctxPostEvent(Motor_Task_ID, EV_TIMEOUT, MOTOR_CHECK_INTERVAL);
+    break;</code></pre>
+        
+        <h3>Ignored Events</h3>
+        <p>Events that don't apply to a state can be silently ignored or logged:</p>
+        <pre><code class="language-c">case STATE_STOPPING:
+    switch (ev)
+    {
+    case EV_START:
+    case EV_STOP:
+        /* Log but ignore */
+        printf("[MOTOR] Busy stopping, command ignored\n");
+        break;
+    }</code></pre>
+        
+        <h3>Self-Transitions</h3>
+        <p>A state can transition to itself, useful for resetting timers:</p>
+        <pre><code class="language-c">case STATE_RUNNING:
+    switch (ev)
+    {
+    case EV_RESET:
+        /* Self-transition: re-enter RUNNING */
+        motor_stop();
+        motor_start();
+        ctxCancelEvent(Motor_Task_ID, EV_TIMEOUT);
+        ctxPostEvent(Motor_Task_ID, EV_TIMEOUT, MOTOR_CHECK_INTERVAL);
+        break;
+    }</code></pre>
+        
+        <h2>Alternative: Table-Driven State Machine</h2>
+        <p>For complex state machines, a table-driven approach may be cleaner:</p>
+        <pre><code class="language-c">typedef void (*StateHandler_T)(CTX_EventId ev);
+
+static void state_idle(CTX_EventId ev);
+static void state_running(CTX_EventId ev);
+static void state_stopping(CTX_EventId ev);
+
+static StateHandler_T state_handlers[] = {
+    [STATE_IDLE]     = state_idle,
+    [STATE_RUNNING]  = state_running,
+    [STATE_STOPPING] = state_stopping
+};
+
+void Motor_Task(CTX_EventId ev)
+{
+    static MotorState_T state = STATE_IDLE;
+    state_handlers[state](ev);
+}</code></pre>
+        <p>This trades code size for maintainability in larger state machines.</p>
+        
+        <p class="next-link"><a href="index.html">← Back to Examples</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>
