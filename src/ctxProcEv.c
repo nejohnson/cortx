@@ -13,7 +13,8 @@ void _ctxProcessNextEvent(void)
       return;
    }
 
-   if (evTime = _ctxEventQ[_ctxWaitingQ].evTime)
+   evTime = _ctxEventQ[_ctxWaitingQ].evTime;
+   if (evTime)
       _ctxWait(evTime);
 
    eventId = _ctxEventQ[_ctxWaitingQ].eventId;
