@@ -58,6 +58,25 @@ void test_ctxCancelEvent_returns_to_free_list(void) {
     TEST_ASSERT_EQUAL(used_slot, _ctxFreeQ);
 }
 
+void test_ctxCancelEvent_deep_in_queue(void) {
+    ctxInit();
+    ctxPostEvent(Button_Task_ID, 1, 10);
+    ctxPostEvent(UI_Task_ID, 2, 20);
+    ctxPostEvent(Display_Task_ID, 3, 30);
+    ctxPostEvent(Serial_Task_ID, 4, 40);
+    /* Cancel 4th element - loop must iterate twice */
+    bool result = ctxCancelEvent(Serial_Task_ID, 4);
+    TEST_ASSERT_TRUE(result);
+    /* Verify chain: Button -> UI -> Display */
+    CTX_QIdx first = _ctxWaitingQ;
+    CTX_QIdx second = _ctxEventQ[first].next;
+    CTX_QIdx third = _ctxEventQ[second].next;
+    TEST_ASSERT_EQUAL(Button_Task_ID, _ctxEventQ[first].taskId);
+    TEST_ASSERT_EQUAL(UI_Task_ID, _ctxEventQ[second].taskId);
+    TEST_ASSERT_EQUAL(Display_Task_ID, _ctxEventQ[third].taskId);
+    TEST_ASSERT_EQUAL(CTX_QUEUE_END, _ctxEventQ[third].next);
+}
+
 void test_ctxCancelEvent_adjusts_successor_delta(void) {
     ctxInit();
     ctxPostEvent(Button_Task_ID, 1, 10);

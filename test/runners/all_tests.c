@@ -50,6 +50,7 @@ int main(void) {
     extern void test_ctxCancelEvent_nonexistent_returns_false(void);
     extern void test_ctxCancelEvent_empty_queue_returns_false(void);
     extern void test_ctxCancelEvent_returns_to_free_list(void);
+    extern void test_ctxCancelEvent_deep_in_queue(void);
     extern void test_ctxCancelEvent_adjusts_successor_delta(void);
 
     RUN_TEST(test_ctxCancelEvent_head);
@@ -58,6 +59,7 @@ int main(void) {
     RUN_TEST(test_ctxCancelEvent_nonexistent_returns_false);
     RUN_TEST(test_ctxCancelEvent_empty_queue_returns_false);
     RUN_TEST(test_ctxCancelEvent_returns_to_free_list);
+    RUN_TEST(test_ctxCancelEvent_deep_in_queue);
     RUN_TEST(test_ctxCancelEvent_adjusts_successor_delta);
 
     /* ctxProcEv tests */
