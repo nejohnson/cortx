@@ -43,5 +43,22 @@ int main(void) {
     RUN_TEST(test_ctxPostEvent_full_queue_returns_false);
     RUN_TEST(test_ctxPostEvent_consumes_free_slot);
 
+    /* ctxCancelEvent tests */
+    extern void test_ctxCancelEvent_head(void);
+    extern void test_ctxCancelEvent_middle(void);
+    extern void test_ctxCancelEvent_tail(void);
+    extern void test_ctxCancelEvent_nonexistent_returns_false(void);
+    extern void test_ctxCancelEvent_empty_queue_returns_false(void);
+    extern void test_ctxCancelEvent_returns_to_free_list(void);
+    extern void test_ctxCancelEvent_adjusts_successor_delta(void);
+
+    RUN_TEST(test_ctxCancelEvent_head);
+    RUN_TEST(test_ctxCancelEvent_middle);
+    RUN_TEST(test_ctxCancelEvent_tail);
+    RUN_TEST(test_ctxCancelEvent_nonexistent_returns_false);
+    RUN_TEST(test_ctxCancelEvent_empty_queue_returns_false);
+    RUN_TEST(test_ctxCancelEvent_returns_to_free_list);
+    RUN_TEST(test_ctxCancelEvent_adjusts_successor_delta);
+
     return UNITY_END();
 }
