@@ -60,5 +60,18 @@ int main(void) {
     RUN_TEST(test_ctxCancelEvent_returns_to_free_list);
     RUN_TEST(test_ctxCancelEvent_adjusts_successor_delta);
 
+    /* ctxProcEv tests */
+    extern void test_ctxProcEv_dispatches_to_correct_task(void);
+    extern void test_ctxProcEv_passes_correct_event_id(void);
+    extern void test_ctxProcEv_removes_event_from_queue(void);
+    extern void test_ctxProcEv_empty_queue_calls_abort(void);
+    extern void test_ctxProcEv_waits_for_event_time(void);
+
+    RUN_TEST(test_ctxProcEv_dispatches_to_correct_task);
+    RUN_TEST(test_ctxProcEv_passes_correct_event_id);
+    RUN_TEST(test_ctxProcEv_removes_event_from_queue);
+    RUN_TEST(test_ctxProcEv_empty_queue_calls_abort);
+    RUN_TEST(test_ctxProcEv_waits_for_event_time);
+
     return UNITY_END();
 }
