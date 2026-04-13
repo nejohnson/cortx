@@ -26,5 +26,22 @@ int main(void) {
     RUN_TEST(test_ctxInit_links_free_list);
     RUN_TEST(test_ctxInit_calls_all_tasks_with_init);
 
+    /* ctxPostEvent tests */
+    extern void test_ctxPostEvent_to_empty_queue(void);
+    extern void test_ctxPostEvent_immediate_goes_to_front(void);
+    extern void test_ctxPostEvent_ordered_by_time(void);
+    extern void test_ctxPostEvent_delta_encoding(void);
+    extern void test_ctxPostEvent_adjusts_successor_delta(void);
+    extern void test_ctxPostEvent_full_queue_returns_false(void);
+    extern void test_ctxPostEvent_consumes_free_slot(void);
+
+    RUN_TEST(test_ctxPostEvent_to_empty_queue);
+    RUN_TEST(test_ctxPostEvent_immediate_goes_to_front);
+    RUN_TEST(test_ctxPostEvent_ordered_by_time);
+    RUN_TEST(test_ctxPostEvent_delta_encoding);
+    RUN_TEST(test_ctxPostEvent_adjusts_successor_delta);
+    RUN_TEST(test_ctxPostEvent_full_queue_returns_false);
+    RUN_TEST(test_ctxPostEvent_consumes_free_slot);
+
     return UNITY_END();
 }
