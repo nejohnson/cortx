@@ -82,24 +82,12 @@ function initSearch() {
 }
 
 function getBasePath() {
-    // Determine depth by checking if we're in a subdirectory
-    // Look at the current page's script src to determine relative path
+    // Determine depth by checking the script's src attribute (not resolved URL)
     const scripts = document.getElementsByTagName('script');
     for (let i = 0; i < scripts.length; i++) {
-        const src = scripts[i].src;
-        if (src.includes('search.js')) {
-            if (src.includes('../search.js')) {
-                return '../';
-            }
-            return '';
-        }
-    }
-    // Fallback: check if style.css link uses ../
-    const links = document.getElementsByTagName('link');
-    for (let i = 0; i < links.length; i++) {
-        const href = links[i].href;
-        if (href.includes('style.css')) {
-            if (href.includes('../style.css')) {
+        const src = scripts[i].getAttribute('src');
+        if (src && src.includes('search.js')) {
+            if (src.startsWith('../')) {
                 return '../';
             }
             return '';
