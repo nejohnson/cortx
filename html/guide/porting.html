@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porting - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="tasks.html">Tasks</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="timing.html">Timing</a></li>
+                <li><a href="porting.html" class="active">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Porting</h1>
+        
+        <p>CoRTX requires only two platform-specific functions. This minimal porting layer makes it easy to adapt to any embedded target.</p>
+        
+        <h2>Required Platform Functions</h2>
+        <p>Implement these two functions to port CoRTX to your platform:</p>
+        <pre><code class="language-c">CTX_EvTime _ctxSysDelay(CTX_EvTime t);
+void _ctxSysAbort(void);</code></pre>
+        
+        <h2>_ctxSysDelay() Contract</h2>
+        <p>Wait for approximately <code>t</code> time units and return the actual elapsed time.</p>
+        <pre><code class="language-c">CTX_EvTime _ctxSysDelay(CTX_EvTime t);</code></pre>
+        
+        <h3>Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>t</code></td>
+                    <td><code>CTX_EvTime</code></td>
+                    <td>Requested delay in platform-defined time units</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Return Value</h3>
+        <p>The actual time elapsed. This may be:</p>
+        <ul>
+            <li>Equal to <code>t</code> (normal case)</li>
+            <li>Less than <code>t</code> (early wakeup, e.g., from interrupt)</li>
+            <li>Greater than <code>t</code> (overslept due to system load)</li>
+        </ul>
+        
+        <h3>Implementation Requirements</h3>
+        <ul>
+            <li>Block execution for approximately <code>t</code> time units</li>
+            <li>Return the actual elapsed time for accurate timekeeping</li>
+            <li>Handle <code>t=0</code> by returning immediately (no delay)</li>
+            <li>May enter low-power mode during the wait</li>
+        </ul>
+        
+        <h2>_ctxSysAbort() Contract</h2>
+        <p>Called when the event queue becomes empty.</p>
+        <pre><code class="language-c">void _ctxSysAbort(void);</code></pre>
+        
+        <h3>Implementation Options</h3>
+        <ul>
+            <li><strong>Exit:</strong> Terminate the program (POSIX)</li>
+            <li><strong>Halt:</strong> Enter infinite loop or halt CPU</li>
+            <li><strong>Sleep:</strong> Enter deep sleep until external event</li>
+            <li><strong>Restart:</strong> Reset the system</li>
+            <li><strong>Idle:</strong> Wait for interrupt to post new events</li>
+        </ul>
+        
+        <p>Note: An empty queue may be normal (shutdown) or an error (bug). Your implementation should match your application's requirements.</p>
+        
+        <h2>POSIX Reference Implementation</h2>
+        <p>A complete POSIX port using standard library functions:</p>
+        <pre><code class="language-c">#include &lt;unistd.h&gt;
+#include &lt;stdlib.h&gt;
+#include "ctxAPI.h"
+
+/* 
+ * POSIX delay using sleep()
+ * Time unit: 1 unit = 1 second
+ */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    if (t > 0)
+    {
+        sleep(t);
+    }
+    return t;
+}
+
+/*
+ * POSIX abort - exit the program
+ */
+void _ctxSysAbort(void)
+{
+    exit(0);
+}</code></pre>
+        
+        <h3>Millisecond-Resolution POSIX Port</h3>
+        <p>For finer timing resolution:</p>
+        <pre><code class="language-c">#include &lt;time.h&gt;
+#include &lt;stdlib.h&gt;
+#include "ctxAPI.h"
+
+/* 
+ * POSIX delay using nanosleep()
+ * Time unit: 1 unit = 1 millisecond
+ */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    if (t > 0)
+    {
+        struct timespec ts;
+        ts.tv_sec = t / 1000;
+        ts.tv_nsec = (t % 1000) * 1000000L;
+        nanosleep(&ts, NULL);
+    }
+    return t;
+}
+
+void _ctxSysAbort(void)
+{
+    exit(0);
+}</code></pre>
+        
+        <h2>Bare-Metal Implementation Hints</h2>
+        <p>For microcontrollers without an OS, consider these approaches:</p>
+        
+        <h3>Timer-Based Delay</h3>
+        <pre><code class="language-c">/* Example for ARM Cortex-M with SysTick */
+volatile uint32_t systick_ms;
+
+void SysTick_Handler(void)
+{
+    systick_ms++;
+}
+
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    uint32_t start = systick_ms;
+    while ((systick_ms - start) < t)
+    {
+        __WFI();  /* Wait for interrupt - save power */
+    }
+    return t;
+}</code></pre>
+        
+        <h3>Tickless Idle</h3>
+        <p>For maximum power efficiency, configure a timer to wake after exactly <code>t</code> ticks:</p>
+        <pre><code class="language-c">CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    if (t == 0) return 0;
+    
+    /* Configure wakeup timer */
+    timer_set_compare(t);
+    timer_start();
+    
+    /* Enter low-power mode */
+    enter_sleep_mode();
+    
+    /* Return actual elapsed time */
+    uint16_t elapsed = timer_get_count();
+    timer_stop();
+    
+    return elapsed;
+}</code></pre>
+        
+        <h3>Minimal Abort</h3>
+        <pre><code class="language-c">void _ctxSysAbort(void)
+{
+    /* Option 1: Infinite loop */
+    while (1)
+    {
+        __WFI();  /* Low-power wait */
+    }
+    
+    /* Option 2: System reset */
+    /* NVIC_SystemReset(); */
+}</code></pre>
+        
+        <h3>Interrupt-Driven Event Posting</h3>
+        <p>For systems where interrupts should wake the scheduler:</p>
+        <pre><code class="language-c">/* Global flag set by ISR */
+volatile bool event_pending;
+
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    uint32_t start = systick_ms;
+    uint32_t elapsed;
+    
+    while (1)
+    {
+        elapsed = systick_ms - start;
+        
+        if (elapsed >= t)
+            break;
+            
+        if (event_pending)
+        {
+            event_pending = false;
+            break;  /* Return early - new event posted */
+        }
+        
+        __WFI();
+    }
+    
+    return (CTX_EvTime)elapsed;
+}
+
+/* ISR can post events and set flag */
+void UART_IRQHandler(void)
+{
+    uint8_t data = UART->DR;
+    ctxPostEvent(UART_Task_ID, EV_RX_BYTE, CTX_EV_IMMEDIATE);
+    event_pending = true;
+}</code></pre>
+        
+        <h2>Porting Checklist</h2>
+        <ul>
+            <li>Implement <code>_ctxSysDelay()</code> with your timer source</li>
+            <li>Implement <code>_ctxSysAbort()</code> with appropriate behavior</li>
+            <li>Define your time unit (ms, ticks, etc.)</li>
+            <li>Consider power management in delay function</li>
+            <li>Test with the example tasks before adding your own</li>
+        </ul>
+        
+        <p class="next-link"><a href="../api/index.html">Next: API Overview →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

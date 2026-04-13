@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="tasks.html">Tasks</a></li>
+                <li><a href="events.html" class="active">Events</a></li>
+                <li><a href="timing.html">Timing</a></li>
+                <li><a href="porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Events</h1>
+        
+        <p>Events are the communication mechanism in CoRTX. Tasks post events to schedule future work, either for themselves or other tasks.</p>
+        
+        <h2>Posting Events with ctxPostEvent()</h2>
+        <p>The primary function for scheduling work:</p>
+        <pre><code class="language-c">bool ctxPostEvent(CTX_TaskId task, CTX_EventId event, CTX_EvTime delay);</code></pre>
+        
+        <h3>Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>task</code></td>
+                    <td><code>CTX_TaskId</code></td>
+                    <td>Target task (use <code>TaskName_ID</code>)</td>
+                </tr>
+                <tr>
+                    <td><code>event</code></td>
+                    <td><code>CTX_EventId</code></td>
+                    <td>Event identifier (1-255, application-defined)</td>
+                </tr>
+                <tr>
+                    <td><code>delay</code></td>
+                    <td><code>CTX_EvTime</code></td>
+                    <td>Time until delivery (0 = immediate)</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Return Value</h3>
+        <ul>
+            <li><code>true</code> - Event was successfully queued</li>
+            <li><code>false</code> - Queue is full, event was not posted</li>
+        </ul>
+        
+        <h3>Example</h3>
+        <pre><code class="language-c">/* Post to self in 500 time units */
+ctxPostEvent(Button_Task_ID, EV_POLL, 500);
+
+/* Post to another task immediately */
+ctxPostEvent(UI_Task_ID, EV_BUTTON_PRESSED, CTX_EV_IMMEDIATE);
+
+/* Always check return value in production */
+if (!ctxPostEvent(Logger_Task_ID, EV_LOG, 100))
+{
+    /* Handle queue full - event was lost */
+    error_count++;
+}</code></pre>
+        
+        <h2>Canceling Events with ctxCancelEvent()</h2>
+        <p>Remove a pending event from the queue:</p>
+        <pre><code class="language-c">bool ctxCancelEvent(CTX_TaskId task, CTX_EventId event);</code></pre>
+        
+        <h3>Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>task</code></td>
+                    <td><code>CTX_TaskId</code></td>
+                    <td>Target task</td>
+                </tr>
+                <tr>
+                    <td><code>event</code></td>
+                    <td><code>CTX_EventId</code></td>
+                    <td>Event identifier to cancel</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Return Value</h3>
+        <ul>
+            <li><code>true</code> - Event was found and removed</li>
+            <li><code>false</code> - No matching event in queue</li>
+        </ul>
+        
+        <h3>Example</h3>
+        <pre><code class="language-c">/* Cancel a pending timeout */
+void Button_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case EV_BUTTON_DOWN:
+        /* Start timeout for long-press detection */
+        ctxPostEvent(Button_Task_ID, EV_LONG_PRESS, 1000);
+        break;
+        
+    case EV_BUTTON_UP:
+        /* Button released - cancel the long-press timeout */
+        if (ctxCancelEvent(Button_Task_ID, EV_LONG_PRESS))
+        {
+            /* Was a short press */
+            ctxPostEvent(UI_Task_ID, EV_SHORT_PRESS, CTX_EV_IMMEDIATE);
+        }
+        break;
+        
+    case EV_LONG_PRESS:
+        /* Timeout fired - it was a long press */
+        ctxPostEvent(UI_Task_ID, EV_LONG_PRESS, CTX_EV_IMMEDIATE);
+        break;
+    }
+}</code></pre>
+        
+        <h2>Event IDs</h2>
+        <p>Event IDs are application-defined values from 1-255:</p>
+        <pre><code class="language-c">/* Define your event IDs */
+#define EV_POLL         1
+#define EV_BUTTON_DOWN  2
+#define EV_BUTTON_UP    3
+#define EV_TIMEOUT      4
+#define EV_DATA_READY   5</code></pre>
+        
+        <p><strong>Important:</strong> Event ID 0 is reserved for <code>CTX_EV_INIT</code> and must not be used for application events.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Range</th>
+                    <th>Usage</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>0</td>
+                    <td>Reserved: <code>CTX_EV_INIT</code></td>
+                </tr>
+                <tr>
+                    <td>1-255</td>
+                    <td>Application-defined events</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>Queue Overflow Handling</h2>
+        <p>The event queue has a fixed size (<code>CTX_QUEUE_LENGTH</code>, default 13). When the queue is full, <code>ctxPostEvent()</code> returns <code>false</code> and the event is discarded.</p>
+        
+        <p>Strategies for handling queue overflow:</p>
+        <ul>
+            <li><strong>Increase queue size:</strong> Define <code>CTX_QUEUE_LENGTH</code> to a larger value</li>
+            <li><strong>Reduce event frequency:</strong> Use longer delays between periodic events</li>
+            <li><strong>Combine events:</strong> Use flags instead of multiple events</li>
+            <li><strong>Check return values:</strong> Implement retry or error handling logic</li>
+        </ul>
+        
+        <pre><code class="language-c">/* Retry pattern for critical events */
+void post_critical_event(CTX_TaskId task, CTX_EventId event)
+{
+    static uint8_t retry_count;
+    
+    if (ctxPostEvent(task, event, CTX_EV_IMMEDIATE))
+    {
+        retry_count = 0;
+    }
+    else
+    {
+        retry_count++;
+        if (retry_count < 3)
+        {
+            /* Try again next tick */
+            ctxPostEvent(task, EV_RETRY_POST, 1);
+        }
+    }
+}</code></pre>
+        
+        <h2>Immediate Events</h2>
+        <p>Use <code>CTX_EV_IMMEDIATE</code> (value 0) for the delay parameter to dispatch an event as soon as possible:</p>
+        <pre><code class="language-c">/* Immediate dispatch - runs after current event completes */
+ctxPostEvent(UI_Task_ID, EV_REFRESH, CTX_EV_IMMEDIATE);</code></pre>
+        
+        <p>Immediate events are placed at the head of the queue and dispatched in the next iteration of the event loop. They still follow cooperative scheduling - the current task handler must return before any queued events are processed.</p>
+        
+        <p class="next-link"><a href="timing.html">Next: Timing →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="tasks.html" class="active">Tasks</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="timing.html">Timing</a></li>
+                <li><a href="porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Tasks</h1>
+        
+        <p>Tasks are the fundamental unit of work in CoRTX. Each task is a function that handles events, registered at compile time using the X-macro pattern.</p>
+        
+        <h2>X-Macro Registration Pattern</h2>
+        <p>Tasks are registered in <code>inc/ctxUserTaskList.inc</code> using the <code>CTX_USERTASK</code> macro:</p>
+        <pre><code class="language-c">/* ctxUserTaskList.inc */
+CTX_USERTASK( Button_Task )
+CTX_USERTASK( UI_Task )
+CTX_USERTASK( Sensor_Task )</code></pre>
+        <p>This single declaration automatically generates:</p>
+        <ul>
+            <li>An enum value for the task ID (<code>Button_Task_ID</code>)</li>
+            <li>An <code>extern</code> function declaration</li>
+            <li>An entry in the task dispatch table</li>
+        </ul>
+        
+        <h2>Adding a New Task</h2>
+        <p>Follow these three steps to add a task:</p>
+        
+        <h3>Step 1: Register in ctxUserTaskList.inc</h3>
+        <pre><code class="language-c">/* Add your task to inc/ctxUserTaskList.inc */
+CTX_USERTASK( MyNew_Task )</code></pre>
+        
+        <h3>Step 2: Implement the Task Function</h3>
+        <pre><code class="language-c">/* In your source file */
+void MyNew_Task(CTX_EventId id)
+{
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        /* Initialization code */
+        break;
+    case MY_EVENT_1:
+        /* Handle event 1 */
+        break;
+    case MY_EVENT_2:
+        /* Handle event 2 */
+        break;
+    }
+}</code></pre>
+        
+        <h3>Step 3: Handle CTX_EV_INIT</h3>
+        <p>Every task receives <code>CTX_EV_INIT</code> (event ID 0) during <code>ctxInit()</code>. Use this to set up initial state and post the first events:</p>
+        <pre><code class="language-c">case CTX_EV_INIT:
+    /* Initialize task state */
+    button_state = RELEASED;
+    
+    /* Post initial event to start operation */
+    ctxPostEvent(MyNew_Task_ID, EV_POLL, 100);
+    break;</code></pre>
+        
+        <h2>Task Function Signature</h2>
+        <p>All task functions must follow this signature:</p>
+        <pre><code class="language-c">void TaskName(CTX_EventId id)</code></pre>
+        <p>Where:</p>
+        <ul>
+            <li><code>TaskName</code> matches the name used in <code>CTX_USERTASK()</code></li>
+            <li><code>id</code> is the event identifier (0-255)</li>
+        </ul>
+        <p>The function returns <code>void</code>. Tasks communicate by posting events, not by return values.</p>
+        
+        <h2>The CTX_EV_INIT Contract</h2>
+        <p><code>CTX_EV_INIT</code> (value 0) is guaranteed to be the first event delivered to each task. The kernel sends it during <code>ctxInit()</code> before <code>ctxRun()</code> begins.</p>
+        <p>Use CTX_EV_INIT to:</p>
+        <ul>
+            <li>Initialize static/global state for the task</li>
+            <li>Configure hardware peripherals</li>
+            <li>Post the first events to begin operation</li>
+        </ul>
+        <pre><code class="language-c">void Sensor_Task(CTX_EventId id)
+{
+    static uint16_t sample_count;
+    
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        sample_count = 0;
+        adc_init();  /* Platform-specific init */
+        ctxPostEvent(Sensor_Task_ID, EV_SAMPLE, 1000);
+        break;
+        
+    case EV_SAMPLE:
+        sample_count++;
+        read_sensor();
+        ctxPostEvent(Sensor_Task_ID, EV_SAMPLE, 1000);
+        break;
+    }
+}</code></pre>
+        
+        <h2>Auto-Generated Task IDs</h2>
+        <p>The X-macro system automatically defines a task ID constant by appending <code>_ID</code> to the task name:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Registration</th>
+                    <th>Generated ID</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>CTX_USERTASK( Button_Task )</code></td>
+                    <td><code>Button_Task_ID</code></td>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <td><code>CTX_USERTASK( UI_Task )</code></td>
+                    <td><code>UI_Task_ID</code></td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td><code>CTX_USERTASK( Sensor_Task )</code></td>
+                    <td><code>Sensor_Task_ID</code></td>
+                    <td>2</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Always use the generated <code>_ID</code> constants rather than hardcoding numeric values. Task IDs may change if tasks are reordered in the .inc file.</p>
+        
+        <p class="next-link"><a href="events.html">Next: Events →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>

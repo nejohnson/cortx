@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timing - CoRTX Documentation</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../index.html">CoRTX</a></h1>
+            <p>Cooperative Multitasking OS</p>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search docs...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../getting-started/index.html">Introduction</a></li>
+                <li><a href="../getting-started/installation.html">Installation</a></li>
+                <li><a href="../getting-started/first-program.html">First Program</a></li>
+                <li><a href="../getting-started/architecture.html">Architecture</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>User Guide</h3>
+            <ul>
+                <li><a href="tasks.html">Tasks</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="timing.html" class="active">Timing</a></li>
+                <li><a href="porting.html">Porting</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>API Reference</h3>
+            <ul>
+                <li><a href="../api/index.html">Overview</a></li>
+                <li><a href="../api/kernel.html">Kernel</a></li>
+                <li><a href="../api/events.html">Events</a></li>
+                <li><a href="../api/types.html">Types & Macros</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Examples</h3>
+            <ul>
+                <li><a href="../examples/index.html">Overview</a></li>
+                <li><a href="../examples/blinky.html">Blinky</a></li>
+                <li><a href="../examples/state-machine.html">State Machine</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+        
+        <h1>Timing</h1>
+        
+        <p>CoRTX uses a simple time model based on platform-defined ticks. Understanding how time is represented and processed is essential for reliable event scheduling.</p>
+        
+        <h2>CTX_EvTime Type</h2>
+        <p>Time values in CoRTX use the <code>CTX_EvTime</code> type:</p>
+        <pre><code class="language-c">typedef uint16_t CTX_EvTime;</code></pre>
+        
+        <p>This provides a range of 0-65535 time units. The meaning of these units is defined by your platform's <code>_ctxSysDelay()</code> implementation:</p>
+        <ul>
+            <li>Milliseconds (common for POSIX/desktop)</li>
+            <li>Timer ticks (common for bare-metal)</li>
+            <li>Any consistent time base your platform provides</li>
+        </ul>
+        
+        <h2>Delta Encoding Explained</h2>
+        <p>Events in the queue store <em>delta times</em>, not absolute times. Each event's time value represents the delay from the previous event in the queue.</p>
+        
+        <h3>Example: Posting Three Events</h3>
+        <pre><code class="language-c">ctxPostEvent(Task_A_ID, EV_1, 100);  /* Fire at t=100 */
+ctxPostEvent(Task_B_ID, EV_2, 150);  /* Fire at t=150 */
+ctxPostEvent(Task_C_ID, EV_3, 200);  /* Fire at t=200 */</code></pre>
+        
+        <p>The queue stores these as deltas:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Event</th>
+                    <th>Absolute Time</th>
+                    <th>Delta (stored)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Head</td>
+                    <td>EV_1 → Task_A</td>
+                    <td>100</td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>EV_2 → Task_B</td>
+                    <td>150</td>
+                    <td>50</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>EV_3 → Task_C</td>
+                    <td>200</td>
+                    <td>50</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Why Delta Encoding?</h3>
+        <ul>
+            <li><strong>Efficient time advancement:</strong> When an event fires, just remove it. The next event's delta is already correct.</li>
+            <li><strong>No overflow issues:</strong> Absolute time would overflow; deltas stay bounded.</li>
+            <li><strong>Simple insertion:</strong> Find the position, adjust only adjacent deltas.</li>
+        </ul>
+        
+        <h2>Internal Wait Behavior</h2>
+        <p>The kernel calls <code>_ctxWait()</code> internally to handle delays between events:</p>
+        <pre><code class="language-c">/* Simplified internal logic */
+void _ctxWait(CTX_EvTime delay)
+{
+    while (delay > 0)
+    {
+        CTX_EvTime elapsed = _ctxSysDelay(delay);
+        delay -= elapsed;
+    }
+}</code></pre>
+        
+        <p>The loop handles cases where <code>_ctxSysDelay()</code> returns early (e.g., interrupted by hardware). This ensures the full delay is honored.</p>
+        
+        <h2>Platform Time Units</h2>
+        <p>Your <code>_ctxSysDelay()</code> implementation defines what time units mean:</p>
+        
+        <pre><code class="language-c">/* POSIX: 1 unit = 1 second (using sleep()) */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    sleep(t);
+    return t;
+}
+
+/* Embedded: 1 unit = 1 millisecond (using timer) */
+CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+{
+    uint16_t start = timer_get_ms();
+    while ((timer_get_ms() - start) < t)
+    {
+        /* Wait or enter low-power mode */
+    }
+    return t;
+}</code></pre>
+        
+        <p>Choose time units appropriate for your application's timing requirements and your platform's timer resolution.</p>
+        
+        <h2>Timing Accuracy Considerations</h2>
+        <p>CoRTX is a <em>cooperative</em> scheduler. This has implications for timing precision:</p>
+        
+        <h3>No Preemption</h3>
+        <p>Event handlers run to completion. A long-running handler delays all subsequent events:</p>
+        <pre><code class="language-c">void Slow_Task(CTX_EventId id)
+{
+    /* This 500ms operation delays everything */
+    expensive_computation();  /* Takes 500ms */
+}
+
+/* If Slow_Task runs, an event scheduled for t=100 
+   won't fire until t=500+ */</code></pre>
+        
+        <h3>Best Practices for Timing</h3>
+        <ul>
+            <li><strong>Keep handlers short:</strong> Break long operations into multiple events</li>
+            <li><strong>Use relative timing:</strong> Re-post events with constant delays for periodic tasks</li>
+            <li><strong>Don't assume precision:</strong> Treat delays as "at least this long"</li>
+            <li><strong>Consider jitter:</strong> Accumulated delays from other tasks affect timing</li>
+        </ul>
+        
+        <pre><code class="language-c">/* Good: Re-post with constant delay */
+case EV_HEARTBEAT:
+    toggle_led();
+    ctxPostEvent(LED_Task_ID, EV_HEARTBEAT, 500);
+    break;
+
+/* Avoid: Trying to maintain precise absolute timing */
+/* (drift will accumulate from handler execution time) */</code></pre>
+        
+        <h2>Maximum Delay</h2>
+        <p>The maximum single delay is 65535 time units (uint16_t max). For longer delays, chain multiple events:</p>
+        <pre><code class="language-c">/* For a delay of 100,000 units, use a counter */
+static uint8_t delay_counter;
+
+case EV_START_LONG_DELAY:
+    delay_counter = 2;  /* 2 x 50000 = 100000 */
+    ctxPostEvent(My_Task_ID, EV_DELAY_TICK, 50000);
+    break;
+
+case EV_DELAY_TICK:
+    if (--delay_counter > 0)
+    {
+        ctxPostEvent(My_Task_ID, EV_DELAY_TICK, 50000);
+    }
+    else
+    {
+        /* Long delay complete */
+        ctxPostEvent(My_Task_ID, EV_DELAY_DONE, CTX_EV_IMMEDIATE);
+    }
+    break;</code></pre>
+        
+        <p class="next-link"><a href="porting.html">Next: Porting →</a></p>
+    </main>
+    
+    <script src="../navigation.js"></script>
+    <script src="../search.js"></script>
+</body>
+</html>
