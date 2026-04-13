@@ -73,5 +73,16 @@ int main(void) {
     RUN_TEST(test_ctxProcEv_empty_queue_calls_abort);
     RUN_TEST(test_ctxProcEv_waits_for_event_time);
 
+    /* ctxWait tests */
+    extern void test_ctxWait_zero_returns_immediately(void);
+    extern void test_ctxWait_single_delay(void);
+    extern void test_ctxWait_loops_until_complete(void);
+    extern void test_ctxWait_handles_overshoot(void);
+
+    RUN_TEST(test_ctxWait_zero_returns_immediately);
+    RUN_TEST(test_ctxWait_single_delay);
+    RUN_TEST(test_ctxWait_loops_until_complete);
+    RUN_TEST(test_ctxWait_handles_overshoot);
+
     return UNITY_END();
 }
