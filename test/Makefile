@@ -33,7 +33,7 @@ coverage: CFLAGS += $(COVFLAGS)
 coverage: clean all_tests
 	./all_tests
 	@mkdir -p coverage
-	lcov --capture --directory . --directory ../src --output-file coverage/lcov.info --rc lcov_branch_coverage=1
+	lcov --capture --directory . --output-file coverage/lcov.info --rc branch_coverage=1 --ignore-errors empty
 	genhtml coverage/lcov.info --output-directory coverage/html --branch-coverage
 	@echo "Coverage report: coverage/html/index.html"
 
