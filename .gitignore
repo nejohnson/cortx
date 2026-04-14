@@ -56,3 +56,4 @@ test/all_tests
 test/coverage/
 *.gcno
 *.gcda
+*.gcov
