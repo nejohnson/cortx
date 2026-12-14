@@ -20,7 +20,14 @@ void _ctxProcessNextEvent(void)
    eventId = _ctxEventQ[_ctxWaitingQ].eventId;
    taskId  = _ctxEventQ[_ctxWaitingQ].taskId;
 
-   ctxCancelEvent(taskId, eventId);
+   /* Pop the head.  Its wait has already elapsed, so unlike a cancel the
+    * successor's delta must not absorb it. */
+   {
+      CTX_QIdx head = _ctxWaitingQ;
+      _ctxWaitingQ          = _ctxEventQ[head].next;
+      _ctxEventQ[head].next = _ctxFreeQ;
+      _ctxFreeQ             = head;
+   }
 
    (_ctxTaskTable[taskId])(eventId);
 }

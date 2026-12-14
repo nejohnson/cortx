@@ -112,6 +112,8 @@ int main(void) {
     extern void test_timing_cancel_preserves_deltas(void);
     extern void test_timing_same_time_fifo(void);
     extern void test_timing_zero_delay_vs_immediate(void);
+    extern void test_timing_cancel_middle_keeps_absolute_times(void);
+    extern void test_timing_dispatch_does_not_delay_successor(void);
 
     RUN_TEST(test_timing_out_of_order_insertion);
     RUN_TEST(test_timing_immediate_jumps_queue);
@@ -119,6 +121,8 @@ int main(void) {
     RUN_TEST(test_timing_cancel_preserves_deltas);
     RUN_TEST(test_timing_same_time_fifo);
     RUN_TEST(test_timing_zero_delay_vs_immediate);
+    RUN_TEST(test_timing_cancel_middle_keeps_absolute_times);
+    RUN_TEST(test_timing_dispatch_does_not_delay_successor);
 
     return UNITY_END();
 }

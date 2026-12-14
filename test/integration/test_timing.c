@@ -99,3 +99,33 @@ void test_timing_zero_delay_vs_immediate(void) {
     TEST_ASSERT_EQUAL(0, _ctxEventQ[first].evTime);
     TEST_ASSERT_EQUAL(0, _ctxEventQ[second].evTime);
 }
+
+/* Regression: after a mid-queue cancel, remaining events still fire at
+ * their original absolute times (Button t=10, Display t=30). */
+void test_timing_cancel_middle_keeps_absolute_times(void) {
+    ctxInit();
+    mock_tasks_reset();
+    mock_set_delay_return(1000);          /* one _ctxSysDelay call per wait */
+    ctxPostEvent(Button_Task_ID, 1, 10);
+    ctxPostEvent(UI_Task_ID, 2, 20);
+    ctxPostEvent(Display_Task_ID, 3, 30);
+    ctxCancelEvent(UI_Task_ID, 2);
+    _ctxProcessNextEvent();
+    TEST_ASSERT_EQUAL(10, mock_get_last_delay_arg());   /* Button at t=10 */
+    _ctxProcessNextEvent();
+    TEST_ASSERT_EQUAL(20, mock_get_last_delay_arg());   /* Display 20 later => t=30 */
+}
+
+/* Regression: dispatching an event must not delay its successor.
+ * Button t=10, UI t=20 => UI should wait 10 more ticks after Button. */
+void test_timing_dispatch_does_not_delay_successor(void) {
+    ctxInit();
+    mock_tasks_reset();
+    mock_set_delay_return(1000);
+    ctxPostEvent(Button_Task_ID, 1, 10);
+    ctxPostEvent(UI_Task_ID, 2, 20);
+    _ctxProcessNextEvent();
+    TEST_ASSERT_EQUAL(10, mock_get_last_delay_arg());
+    _ctxProcessNextEvent();
+    TEST_ASSERT_EQUAL(10, mock_get_last_delay_arg());
+}
