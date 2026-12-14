@@ -65,11 +65,11 @@ void test_timing_cancel_preserves_deltas(void) {
     ctxPostEvent(Display_Task_ID, 3, 30);
     /* Cancel middle (UI) */
     ctxCancelEvent(UI_Task_ID, 2);
-    /* Button(10) -> Display(30): Button absorbs UI's delta */
+    /* Button(10) -> Display(30): Display absorbs UI's delta */
     CTX_QIdx first = _ctxWaitingQ;
     CTX_QIdx second = _ctxEventQ[first].next;
-    TEST_ASSERT_EQUAL(20, _ctxEventQ[first].evTime);
-    TEST_ASSERT_EQUAL(10, _ctxEventQ[second].evTime);
+    TEST_ASSERT_EQUAL(10, _ctxEventQ[first].evTime);
+    TEST_ASSERT_EQUAL(20, _ctxEventQ[second].evTime);
 }
 
 void test_timing_same_time_fifo(void) {

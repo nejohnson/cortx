@@ -4,38 +4,23 @@
 bool ctxCancelEvent(CTX_TaskId  taskId,
                     CTX_EventId eventId)
 {
-   CTX_QIdx idx = _ctxWaitingQ, nidx;
+   CTX_QIdx *link = &_ctxWaitingQ;
 
-   if (idx == CTX_QUEUE_END)
-      return false;
+   while (*link != CTX_QUEUE_END)
+   {
+      CTX_QIdx     idx = *link;
+      CTX_Event_T *ev  = &_ctxEventQ[idx];
 
-   if (_ctxEventQ[idx].taskId  == taskId
-   &&  _ctxEventQ[idx].eventId == eventId)
-   {
-      CTX_EvTime t = _ctxEventQ[idx].evTime;
-      _ctxWaitingQ = _ctxEventQ[idx].next;
-      _ctxEventQ[_ctxWaitingQ].evTime += t;
-      
-      _ctxEventQ[idx].next = _ctxFreeQ;
-      _ctxFreeQ    = idx;
-      return true;
-   }
-   
-   nidx = _ctxEventQ[idx].next;
-   for (; nidx != CTX_QUEUE_END;
-          idx = nidx, nidx = _ctxEventQ[idx].next)
-   {
-      if (_ctxEventQ[nidx].taskId  == taskId
-      &&  _ctxEventQ[nidx].eventId == eventId)
+      if (ev->taskId == taskId && ev->eventId == eventId)
       {
-         CTX_EvTime t = _ctxEventQ[nidx].evTime;
-         _ctxEventQ[idx].next  = _ctxEventQ[nidx].next;
-         _ctxEventQ[idx].evTime += t;
-	 
-         _ctxEventQ[nidx].next = _ctxFreeQ;
-         _ctxFreeQ = nidx;
+         *link = ev->next;                      /* unlink */
+         if (ev->next != CTX_QUEUE_END)         /* successor inherits delta */
+            _ctxEventQ[ev->next].evTime += ev->evTime;
+         ev->next  = _ctxFreeQ;                 /* return to free list */
+         _ctxFreeQ = idx;
          return true;
       }
+      link = &ev->next;
    }
    return false;
 }

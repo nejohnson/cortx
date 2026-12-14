@@ -21,13 +21,18 @@ RUNNER_SRC = runners/all_tests.c
 
 ALL_SRC = $(CTX_SRC) $(UNITY_SRC) $(MOCK_SRC) $(UNIT_SRC) $(INTEG_SRC) $(RUNNER_SRC)
 
-.PHONY: test coverage clean
+.PHONY: test asan coverage clean
 
 test: all_tests
 	./all_tests
 
 all_tests: $(ALL_SRC)
 	$(CC) $(CFLAGS) $^ -o $@
+
+# Build with AddressSanitizer/UBSan to catch out-of-bounds queue accesses
+asan: CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
+asan: clean all_tests
+	./all_tests
 
 coverage: CFLAGS += $(COVFLAGS)
 coverage: clean all_tests
