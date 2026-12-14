@@ -145,6 +145,10 @@ CoRTX is designed for **simplicity** and **minimal footprint**:
 
 Perfect for 8-bit microcontrollers and resource-constrained embedded systems.
 
+**Interrupts:** CoRTX functions are not interrupt-safe and must not be called from an ISR. An ISR
+communicates with a task through a `volatile` global (e.g. a single byte) which a polling task reads;
+see the [porting guide](html/guide/porting.html).
+
 ---
 
 ## License

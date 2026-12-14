@@ -96,7 +96,7 @@ void _ctxSysAbort(void);</code></pre>
         <p>The actual time elapsed. This may be:</p>
         <ul>
             <li>Equal to <code>t</code> (normal case)</li>
-            <li>Less than <code>t</code> (early wakeup, e.g., from interrupt)</li>
+            <li>Less than <code>t</code> (early return, e.g., the hardware timer was disturbed). CoRTX simply waits for the remainder; an early return does <em>not</em> cause a different event to be dispatched</li>
             <li>Greater than <code>t</code> (overslept due to system load)</li>
         </ul>
         
@@ -118,7 +118,6 @@ void _ctxSysAbort(void);</code></pre>
             <li><strong>Halt:</strong> Enter infinite loop or halt CPU</li>
             <li><strong>Sleep:</strong> Enter deep sleep until external event</li>
             <li><strong>Restart:</strong> Reset the system</li>
-            <li><strong>Idle:</strong> Wait for interrupt to post new events</li>
         </ul>
         
         <p>Note: An empty queue may be normal (shutdown) or an error (bug). Your implementation should match your application's requirements.</p>
@@ -232,43 +231,58 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
     /* NVIC_SystemReset(); */
 }</code></pre>
         
-        <h3>Interrupt-Driven Event Posting</h3>
-        <p>For systems where interrupts should wake the scheduler:</p>
-        <pre><code class="language-c">/* Global flag set by ISR */
-volatile bool event_pending;
+        <h2>Interrupts</h2>
+        <div class="callout callout-danger"><p><strong>CoRTX functions must never be called from an interrupt handler.</strong>
+        This includes <code>ctxPostEvent()</code> and <code>ctxCancelEvent()</code>. The event queue has no
+        critical sections, so an interrupt that preempts a queue operation can corrupt the queue.</p></div>
 
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+        <p>Nor can an interrupt cut a wait short. Once the scheduler has chosen the next event it waits for the
+        whole delay, even if <code>_ctxSysDelay()</code> returns early. An event cannot jump the queue because
+        something interrupted the delay.</p>
+
+        <h3>Passing Data from an ISR to a Task</h3>
+        <p>The ISR and the task share a single <code>volatile</code> variable, a mailbox. The ISR writes to it. A task
+        that polls on a regular timer event reads it and clears it:</p>
+        <pre><code class="language-c">static volatile uint8_t rx_byte;      /* mailbox: 0 = empty */
+
+void UART_IRQHandler(void)            /* ISR: touch nothing but the mailbox */
 {
-    uint32_t start = systick_ms;
-    uint32_t elapsed;
-    
-    while (1)
-    {
-        elapsed = systick_ms - start;
-        
-        if (elapsed >= t)
-            break;
-            
-        if (event_pending)
-        {
-            event_pending = false;
-            break;  /* Return early - new event posted */
-        }
-        
-        __WFI();
-    }
-    
-    return (CTX_EvTime)elapsed;
+    rx_byte = UART->DR;
 }
 
-/* ISR can post events and set flag */
-void UART_IRQHandler(void)
+void Uart_Task(CTX_EventId id)
 {
-    uint8_t data = UART->DR;
-    ctxPostEvent(UART_Task_ID, EV_RX_BYTE, CTX_EV_IMMEDIATE);
-    event_pending = true;
+    switch (id)
+    {
+    case CTX_EV_INIT:
+        ctxPostEvent(Uart_Task_ID, EV_POLL, POLL_TICKS);
+        break;
+
+    case EV_POLL:
+        if (rx_byte)
+        {
+            handle_byte(rx_byte);
+            rx_byte = 0;
+        }
+        ctxPostEvent(Uart_Task_ID, EV_POLL, POLL_TICKS);
+        break;
+    }
 }</code></pre>
-        
+
+        <h3>Limitations</h3>
+        <ul>
+            <li><strong>Data can be lost.</strong> If a second interrupt arrives before the task has read the
+                mailbox, the first value is overwritten. Nothing detects this.</li>
+            <li><strong>Choose the poll period to suit the data rate.</strong> It must be shorter than the time between
+                interrupts, and it must account for the longest handler that can run in between, since a long handler delays the poll.</li>
+            <li><strong>Use a single, naturally atomic variable.</strong> One byte is safe on an 8-bit CPU. A wider
+                value could be read half-updated, so it needs the interrupts masked around the read.</li>
+            <li><strong>Declare the mailbox <code>volatile</code>,</strong> or the compiler may keep it in a register
+                and the task will never see the change.</li>
+        </ul>
+        <p>This is enough for small systems with slow communications. If you need to buffer data or must not lose any,
+        that is outside what CoRTX provides. You would have to add your own interrupt-safe ring buffer on top.</p>
+
         <h2>Porting Checklist</h2>
         <ul>
             <li>Implement <code>_ctxSysDelay()</code> with your timer source</li>
