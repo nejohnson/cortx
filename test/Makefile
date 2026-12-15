@@ -1,11 +1,15 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -g -I../inc -I. -Iunity -Imocks
+EXTRA_CFLAGS =
+CFLAGS = -Wall -Wextra -g -I../inc -I. -Iunity -Imocks $(EXTRA_CFLAGS)
 COVFLAGS = --coverage -fprofile-arcs -ftest-coverage
 
 # Source under test (from ../src/)
 CTX_SRC = ../src/ctxData.c ../src/ctxInit.c ../src/ctxRun.c \
           ../src/ctxProcEv.c ../src/ctxWait.c \
           ../src/ctxCancelEvent.c ../src/ctxPostEvent.c
+
+# Headers: a change to any of these must trigger a rebuild
+HEADERS = $(wildcard ../inc/*.h ../inc/*.inc mocks/*.h unity/*.h)
 
 # Test infrastructure
 UNITY_SRC = unity/unity.c
@@ -22,13 +26,21 @@ RUNNER_SRC = runners/all_tests.c
 
 ALL_SRC = $(CTX_SRC) $(UNITY_SRC) $(MOCK_SRC) $(UNIT_SRC) $(INTEG_SRC) $(RUNNER_SRC)
 
-.PHONY: test asan coverage clean
+.PHONY: test asan portable coverage clean
 
 test: all_tests
 	./all_tests
 
-all_tests: $(ALL_SRC)
-	$(CC) $(CFLAGS) $^ -o $@
+all_tests: $(ALL_SRC) $(HEADERS)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@
+
+# Check the library builds cleanly, as strict ISO C, under C99 and C11
+portable:
+	@for std in c99 c11; do \
+	  for f in $(CTX_SRC); do \
+	    $(CC) -std=$$std -Wall -Wextra -Wpedantic -Werror -I../inc -c $$f -o /dev/null || exit 1; \
+	  done; \
+	done; echo "portable: OK (C99, C11)"
 
 # Build with AddressSanitizer/UBSan to catch out-of-bounds queue accesses
 asan: CFLAGS += -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer

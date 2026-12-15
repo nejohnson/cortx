@@ -16,6 +16,21 @@ jobs:
         run: make test
         working-directory: test
 
-      - name: Build example application
-        run: make
+      - name: Tests under AddressSanitizer and UBSan
+        run: make asan
+        working-directory: test
+
+      - name: Tests with other queue lengths
+        run: |
+          for n in 32 254; do
+            make clean test EXTRA_CFLAGS=-DCTX_QUEUE_LENGTH=$n || exit 1
+          done
+        working-directory: test
+
+      - name: Library builds as strict C99 and C11
+        run: make portable
+        working-directory: test
+
+      - name: Build example application (warnings are errors)
+        run: make CFLAGS="-Wall -Wextra -Werror"
         working-directory: src/usr

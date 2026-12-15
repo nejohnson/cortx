@@ -6,6 +6,7 @@
 
 CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
+   (void)t;
    sleep (1);
    return 1;
 }
@@ -52,10 +53,10 @@ case 1:
    }
 }
 
-void Display_Task(CTX_EventId id) {}
-void Serial_Task(CTX_EventId id) {}
+void Display_Task(CTX_EventId id) { (void)id; }
+void Serial_Task(CTX_EventId id)  { (void)id; }
 
-int main(int argc, char *argv[])
+int main(void)
 {
    ctxInit();
    ctxRun();   

@@ -53,6 +53,7 @@ dkms.conf
 
 # Test artifacts
 test/all_tests
+src/usr/testapp
 test/coverage/
 *.gcno
 *.gcda
