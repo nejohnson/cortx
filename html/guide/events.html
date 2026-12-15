@@ -102,6 +102,7 @@
             <li><code>true</code> - Event was successfully queued</li>
             <li><code>false</code> - Queue is full, event was not posted</li>
         </ul>
+        <p><strong>Ordering:</strong> events are dispatched in order of their due time. Events due at the same time are dispatched in the order they were posted (first in, first out).</p>
         
         <h3>Example</h3>
         <pre><code class="language-c">/* Post to self in 500 time units */
@@ -149,6 +150,7 @@ if (!ctxPostEvent(Logger_Task_ID, EV_LOG, 100))
             <li><code>true</code> - Event was found and removed</li>
             <li><code>false</code> - No matching event in queue</li>
         </ul>
+        <p><strong>Duplicates:</strong> the same task and event ID can be posted more than once. A cancel removes only the <em>first</em> match, which is the one due soonest (and, among equal times, posted earliest). Call it again to remove the next. Cancelling does not disturb the timing of any other event.</p>
         
         <h3>Example</h3>
         <pre><code class="language-c">/* Cancel a pending timeout */

@@ -106,6 +106,7 @@
             <li><code>true</code> - Event was successfully posted to the queue</li>
             <li><code>false</code> - Queue is full, event was not posted</li>
         </ul>
+        <p><strong>Ordering:</strong> events are dispatched in order of their due time. Events due at the same time are dispatched in the order they were posted (first in, first out).</p>
         
         <h3>Examples</h3>
         
@@ -148,7 +149,7 @@ ctxPostEvent(Sensor_Task_ID, EV_SAMPLE, 1000);</code></pre>
         <pre><code class="language-c">bool ctxCancelEvent(CTX_TaskId taskId, CTX_EventId eventId);</code></pre>
         
         <h3>Description</h3>
-        <p>Cancels a pending event in the queue. If multiple events match the specified task and event IDs, only the first matching event is canceled.</p>
+        <p>Cancels a pending event in the queue. If multiple events match the specified task and event IDs, only the first matching event (the one due soonest, and among equal times the one posted earliest) is canceled. The timing of all other events is unaffected.</p>
         
         <h3>Parameters</h3>
         <table>
