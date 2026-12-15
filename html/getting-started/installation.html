@@ -77,8 +77,7 @@ cd cortx</code></pre>
         <pre><code>cortx/
 ├── inc/                    # Public headers
 │   ├── cortx.h             # Internal definitions
-│   ├── ctxAPI.h            # Public API
-│   └── ctxUserTaskList.inc # Task registration
+│   └── ctxAPI.h            # Public API
 ├── src/                    # Implementation
 │   ├── ctxData.c           # Global state
 │   ├── ctxInit.c           # Initialization
@@ -89,6 +88,7 @@ cd cortx</code></pre>
 │   ├── ctxWait.c           # Delay handling
 │   └── usr/                # Example application
 │       ├── main.c
+│       ├── ctxUserTaskList.inc  # Task registration (yours, not the library's)
 │       └── Makefile</code></pre>
         
         <h2>Building the Example</h2>
@@ -101,7 +101,7 @@ make
             <li>Copy the <code>inc/</code> and <code>src/</code> directories to your project (excluding <code>src/usr/</code>)</li>
             <li>Add all <code>.c</code> files from <code>src/</code> to your build</li>
             <li>Add <code>inc/</code> to your include path</li>
-            <li>Edit <code>ctxUserTaskList.inc</code> to register your tasks</li>
+            <li>Create <code>ctxUserTaskList.inc</code> in your own project, listing your tasks, and add its directory to the include path (see <code>src/usr/ctxUserTaskList.inc</code> for an example)</li>
             <li>Implement the two platform functions for your target</li>
         </ol>
         

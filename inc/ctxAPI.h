@@ -38,6 +38,17 @@ extern CTX_EvTime ctxSysDelay(CTX_EvTime t);
 /* Called when the event queue is empty.  Must not return. */
 extern CTX_NORETURN void ctxSysAbort(void);
 
+/* ---- Tasks: registered by the application ----
+ *
+ * The application supplies a file called ctxUserTaskList.inc, found on the
+ * include path (-I), with one line per task:
+ *
+ *     CTX_USERTASK( Button_Task )
+ *     CTX_USERTASK( UI_Task     )
+ *
+ * Each task is a function  void Name(CTX_EventId)  and gets an ID called
+ * Name_ID.  The order of the list is the order tasks receive CTX_EV_INIT. */
+
 #define CTX_USERTASK(t)	extern void t(CTX_EventId);
 #include "ctxUserTaskList.inc"
 #undef CTX_USERTASK

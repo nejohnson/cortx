@@ -9,7 +9,7 @@ CTX_SRC = ../src/ctxData.c ../src/ctxInit.c ../src/ctxRun.c \
           ../src/ctxCancelEvent.c ../src/ctxPostEvent.c
 
 # Headers: a change to any of these must trigger a rebuild
-HEADERS = $(wildcard ../inc/*.h ../inc/*.inc mocks/*.h unity/*.h)
+HEADERS = $(wildcard ../inc/*.h mocks/*.h mocks/*.inc unity/*.h)
 
 # Test infrastructure
 UNITY_SRC = unity/unity.c
@@ -38,7 +38,7 @@ all_tests: $(ALL_SRC) $(HEADERS)
 portable:
 	@for std in c99 c11; do \
 	  for f in $(CTX_SRC); do \
-	    $(CC) -std=$$std -Wall -Wextra -Wpedantic -Werror -I../inc -c $$f -o /dev/null || exit 1; \
+	    $(CC) -std=$$std -Wall -Wextra -Wpedantic -Werror -I../inc -Imocks -c $$f -o /dev/null || exit 1; \
 	  done; \
 	done; echo "portable: OK (C99, C11)"
 

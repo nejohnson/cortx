@@ -66,7 +66,7 @@
         <p>Tasks are the fundamental unit of work in CoRTX. Each task is a function that handles events, registered at compile time using the X-macro pattern.</p>
         
         <h2>X-Macro Registration Pattern</h2>
-        <p>Tasks are registered in <code>inc/ctxUserTaskList.inc</code> using the <code>CTX_USERTASK</code> macro:</p>
+        <p>Tasks are registered in a file called <code>ctxUserTaskList.inc</code>, which belongs to your application and must be on the include path (the library itself never needs editing). Each task is listed with the <code>CTX_USERTASK</code> macro:</p>
         <pre><code class="language-c">/* ctxUserTaskList.inc */
 CTX_USERTASK( Button_Task )
 CTX_USERTASK( UI_Task )
@@ -82,7 +82,7 @@ CTX_USERTASK( Sensor_Task )</code></pre>
         <p>Follow these three steps to add a task:</p>
         
         <h3>Step 1: Register in ctxUserTaskList.inc</h3>
-        <pre><code class="language-c">/* Add your task to inc/ctxUserTaskList.inc */
+        <pre><code class="language-c">/* Add your task to your project's ctxUserTaskList.inc */
 CTX_USERTASK( MyNew_Task )</code></pre>
         
         <h3>Step 2: Implement the Task Function</h3>

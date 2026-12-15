@@ -5,7 +5,7 @@ CTX_SRC = ../ctxData.c \
           ../ctxProcEv.c  ../ctxWait.c \
           ../ctxCancelEvent.c  ../ctxPostEvent.c
 SRC = main.c
-HEADERS = $(wildcard ../../inc/*.h ../../inc/*.inc)
+HEADERS = $(wildcard ../../inc/*.h *.inc)
 
 .PHONY: clean
 

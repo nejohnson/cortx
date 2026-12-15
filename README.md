@@ -43,7 +43,7 @@ int main(void)
 }
 ```
 
-Register your task in `inc/ctxUserTaskList.inc`:
+Register your tasks in a `ctxUserTaskList.inc` file in your own project (on the include path; the library never needs editing):
 ```c
 CTX_USERTASK( MyTask )
 ```
@@ -90,8 +90,7 @@ Full documentation available at [html/index.html](html/index.html):
 cortx/
 ├── inc/                    # Public headers
 │   ├── cortx.h             # Internal definitions
-│   ├── ctxAPI.h            # Public API
-│   └── ctxUserTaskList.inc # Task registration (edit this)
+│   └── ctxAPI.h            # Public API
 ├── src/                    # Kernel implementation
 │   ├── ctxInit.c           # Initialization
 │   ├── ctxRun.c            # Main event loop
