@@ -110,7 +110,7 @@ void ctxSysAbort(void);   /* must not return */</code></pre>
         </ul>
         
         <h2>ctxSysAbort() Contract</h2>
-        <p>Called when the event queue becomes empty. It <strong>must not return</strong>: it is declared <code>noreturn</code>, and nothing can refill the queue afterwards.</p>
+        <p>Called when the event queue becomes empty, or when CoRTX detects a programming error that makes continuing unsafe (currently: posting an event to a task ID that does not exist). It <strong>must not return</strong>: it is declared <code>noreturn</code>, and nothing can refill the queue afterwards.</p>
         <pre><code class="language-c">void ctxSysAbort(void);</code></pre>
         
         <h3>Implementation Options</h3>

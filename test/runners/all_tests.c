@@ -34,6 +34,8 @@ int main(void) {
     extern void test_ctxPostEvent_adjusts_successor_delta(void);
     extern void test_ctxPostEvent_full_queue_returns_false(void);
     extern void test_ctxPostEvent_consumes_free_slot(void);
+    extern void test_ctxPostEvent_invalid_task_aborts(void);
+    extern void test_ctxPostEvent_last_valid_task_accepted(void);
 
     RUN_TEST(test_ctxPostEvent_to_empty_queue);
     RUN_TEST(test_ctxPostEvent_immediate_goes_to_front);
@@ -42,6 +44,8 @@ int main(void) {
     RUN_TEST(test_ctxPostEvent_adjusts_successor_delta);
     RUN_TEST(test_ctxPostEvent_full_queue_returns_false);
     RUN_TEST(test_ctxPostEvent_consumes_free_slot);
+    RUN_TEST(test_ctxPostEvent_invalid_task_aborts);
+    RUN_TEST(test_ctxPostEvent_last_valid_task_accepted);
 
     /* ctxCancelEvent tests */
     extern void test_ctxCancelEvent_head(void);

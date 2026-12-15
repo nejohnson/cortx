@@ -106,6 +106,7 @@
             <li><code>true</code> - Event was successfully posted to the queue</li>
             <li><code>false</code> - Queue is full, event was not posted</li>
         </ul>
+        <p><strong>Invalid task:</strong> posting to a <code>taskId</code> that is not a registered task is a programming error. CoRTX calls <code>ctxSysAbort()</code> rather than letting the scheduler jump through a bad task table entry. Build with <code>-DCTX_NO_CHECKS</code> to omit this check on very small targets.</p>
         <p><strong>Ordering:</strong> events are dispatched in order of their due time. Events due at the same time are dispatched in the order they were posted (first in, first out).</p>
         
         <h3>Examples</h3>

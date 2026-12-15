@@ -72,3 +72,26 @@ void test_ctxPostEvent_consumes_free_slot(void) {
     ctxPostEvent(Button_Task_ID, 1, 10);
     TEST_ASSERT_NOT_EQUAL(initial_free, ctx_freeQ);
 }
+
+/* A task ID with no task behind it is a programming error: abort, and leave
+ * the queue untouched. */
+void test_ctxPostEvent_invalid_task_aborts(void) {
+    ctxInit();
+    ctxPostEvent(Button_Task_ID, 1, 10);
+    CTX_QIdx waiting = ctx_waitingQ, free_ = ctx_freeQ;
+
+    MOCK_EXPECT_ABORT( ctxPostEvent(CTX_TASKID_LIST_END, 1, 10) );
+    TEST_ASSERT_EQUAL(1, mock_get_abort_call_count());
+    TEST_ASSERT_EQUAL(waiting, ctx_waitingQ);
+    TEST_ASSERT_EQUAL(free_, ctx_freeQ);
+
+    MOCK_EXPECT_ABORT( ctxPostEvent(255, 1, 10) );
+    TEST_ASSERT_EQUAL(2, mock_get_abort_call_count());
+}
+
+/* ...but every real task ID, including the last, is accepted. */
+void test_ctxPostEvent_last_valid_task_accepted(void) {
+    ctxInit();
+    TEST_ASSERT_TRUE(ctxPostEvent(CTX_TASKID_LIST_END - 1, 1, 10));
+    TEST_ASSERT_EQUAL(0, mock_get_abort_call_count());
+}

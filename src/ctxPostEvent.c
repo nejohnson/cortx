@@ -9,6 +9,14 @@ bool ctxPostEvent(CTX_TaskId  taskId,
    CTX_QIdx    *link = &ctx_waitingQ;
    CTX_Event_T *ev;
 
+#ifndef CTX_NO_CHECKS
+   /* Posting to a task that does not exist is a programming error.  It would
+    * later make the scheduler jump through a bad task table entry, so stop
+    * here, before the queue is touched.  Define CTX_NO_CHECKS to omit. */
+   if (taskId >= CTX_TASKID_LIST_END)
+      ctxSysAbort();
+#endif
+
    if (slot == CTX_QUEUE_END)
       return false;
 
