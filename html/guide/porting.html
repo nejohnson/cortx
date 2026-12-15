@@ -123,8 +123,56 @@ CTX_EvTime ctxSysDelay(CTX_EvTime t)
             <li>Initialise <code>deadline</code> before <code>ctxInit()</code>, so that time spent in task initialisation counts against the first wait.</li>
             <li>If the system is running late, the deadline has already passed and the call returns immediately. Late events run back to back until the schedule catches up; none are skipped.</li>
             <li>A wake-up from any interrupt just re-checks the clock, so it is harmless.</li>
-            <li>The wrap-safe comparison is correct as long as the clock never runs more than half its range ahead of the deadline (about 24 days for a 32-bit counter at 1 kHz).</li>
+            <li>The wrap-safe comparison is explained in the next section: it limits both the longest single wait and how late the system may run, and the limits depend on the counter width.</li>
             <li>The long-term accuracy is that of the clock source, and CoRTX adds no error of its own.</li>
+        </ul>
+
+        <h3>Counter Width and Wrap-Around</h3>
+        <p>The free-running counter and the deadline both wrap, and that is fine: the subtraction <code>ticks() - deadline</code> is modular, so the wrap itself never matters. What matters is that the result is read as a <em>signed</em> value, which can only tell "deadline ahead" from "deadline behind" if the two are less than half the counter's range apart. For an <em>N</em>-bit counter, that gives two limits:</p>
+        <ul>
+            <li><strong>Longest single wait:</strong> a delay of half the range or more looks like a deadline that has already passed, so the call returns immediately.</li>
+            <li><strong>Maximum lateness:</strong> if handlers overrun so badly that the clock gets half a range or more past the deadline, the deadline looks like it is in the future and the call waits almost a full wrap (about 24.8 days for 32 bits at 1 kHz, but only 65 seconds for 16 bits).</li>
+        </ul>
+        <table>
+            <thead>
+                <tr><th>Counter</th><th>Half range (ticks)</th><th>At 1 kHz</th><th>At 100 Hz</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>8-bit</td><td>128</td><td>0.128 s</td><td>1.28 s</td></tr>
+                <tr><td>16-bit</td><td>32768</td><td>32.8 s</td><td>327 s</td></tr>
+                <tr><td>32-bit</td><td>2147483648</td><td>24.9 days</td><td>248 days</td></tr>
+            </tbody>
+        </table>
+        <p>A 32-bit counter makes both limits irrelevant in practice. On a smaller counter, note that <code>CTX_EvTime</code> is 16 bits, so CoRTX can ask for a wait of up to 65535 ticks, more than a 16-bit counter can represent. The fix is to split long waits into chunks no larger than half the range minus one. The chunked form below works for any counter width; set <code>CHUNK</code> to 127 for an 8-bit counter or 32767 for a 16-bit one:</p>
+        <pre><code class="language-c">/* Clock-driven port for a narrow counter.
+ * ticks() returns the free-running counter, as a uint16_t here.
+ * CHUNK must be less than half the counter range. */
+#define CHUNK 32767u
+
+static uint16_t deadline;          /* set to ticks() before calling ctxInit() */
+
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
+{
+    CTX_EvTime left = t;
+
+    while (left != 0)
+    {
+        uint16_t step = (left &gt; CHUNK) ? CHUNK : left;
+
+        deadline += step;
+        /* "deadline still ahead": the unsigned difference is in the upper half */
+        while ((uint16_t)(ticks() - deadline) &gt;= 0x8000u)
+            sleep_until_interrupt();
+        left -= step;
+    }
+    return t;                                       /* full delay complete */
+}</code></pre>
+        <ul>
+            <li>The test <code>(uint16_t)(ticks() - deadline) &gt;= 0x8000u</code> is the unsigned equivalent of the signed comparison. It avoids the implementation-defined conversion of an out-of-range value to a signed type, and the cast is needed because the subtraction is otherwise done in <code>int</code> on most targets. For an 8-bit counter use <code>uint8_t</code> and <code>0x80u</code>.</li>
+            <li>Chunking does not change the schedule, because the deadline still advances by exactly <code>t</code> in total.</li>
+            <li>The lateness limit cannot be fixed in the port. Keep every handler far shorter than half the counter range, and treat anything approaching it as a design error. An 8-bit counter at 1 kHz allows only 127 ms of lateness, so use a slower tick (10 ms gives 1.27 s) or widen the counter.</li>
+            <li>To widen a small hardware counter, count timer overflows in the interrupt handler into a larger <code>volatile</code> variable. If the CPU cannot read that variable in one instruction (a 16-bit or 32-bit value on an 8-bit CPU), a read in the main loop can be torn by the interrupt. Read it with interrupts disabled, or read it repeatedly until two reads agree.</li>
+            <li>If the clock rolls over at a value other than a power of two (for example a counter that counts 0 to 999 and wraps), this modular comparison does not apply. Maintain a running count in a full-width power-of-two variable instead.</li>
         </ul>
 
         <h2>ctxSysAbort() Contract</h2>
