@@ -126,16 +126,19 @@ ctxPostEvent(Task_C_ID, EV_3, 200);  /* Fire at t=200 */</code></pre>
         <h2>Internal Wait Behavior</h2>
         <p>The kernel calls <code>ctx_wait()</code> internally to handle delays between events:</p>
         <pre><code class="language-c">/* Simplified internal logic */
-void ctx_wait(CTX_EvTime delay)
+void ctx_wait(CTX_EvTime t)
 {
-    while (delay > 0)
+    while (t)
     {
-        CTX_EvTime elapsed = ctxSysDelay(delay);
-        delay -= elapsed;
+        CTX_EvTime n = ctxSysDelay(t);
+        if (n < t)
+            t -= n;      /* returned early: wait for the remainder */
+        else
+            t = 0;
     }
 }</code></pre>
         
-        <p>The loop handles cases where <code>ctxSysDelay()</code> returns early (e.g., interrupted by hardware). This ensures the full delay is honored.</p>
+        <p>A port returns <code>t</code> when the wait is complete. If it returns less, the kernel calls it again for the remainder, which ensures the full delay is honored.</p>
         
         <h2>Platform Time Units</h2>
         <p>Your <code>ctxSysDelay()</code> implementation defines what time units mean:</p>
@@ -159,7 +162,35 @@ CTX_EvTime ctxSysDelay(CTX_EvTime t)
 }</code></pre>
         
         <p>Choose time units appropriate for your application's timing requirements and your platform's timer resolution.</p>
+        <p>Both examples above are <em>pure delays</em>: they wait <code>t</code> units from the moment they are called. That is the simplest port, but it drifts; see the next section for why and what to do about it.</p>
         
+        <h2>Time Bases and Drift</h2>
+        <p>How accurate CoRTX timing is depends on how you implement <code>ctxSysDelay()</code>. The scheduler itself adds no error: every event is scheduled relative to the <em>scheduled</em> time of the previous event, not to the time its handler happened to finish.</p>
+
+        <h3>A pure delay drifts</h3>
+        <p>If <code>ctxSysDelay(t)</code> simply waits <code>t</code> units from the moment it is called (<code>sleep(t)</code>, a busy loop), the time spent in handlers is added to every delay. A task that re-posts itself every 10 units and runs for 3 units fires its 100th event at 1297, not 1000: it drifts by the handler run time on every event.</p>
+
+        <h3>A clock-driven port does not</h3>
+        <p>Keep an absolute deadline against a free-running clock, advance it by <code>t</code> on each call, and wait until the clock reaches it (see the <a href="porting.html">Porting guide</a> for an implementation). Handler run time then simply shortens the next wait. The same task fires its 100th event at exactly 1000. The long-term accuracy is that of the clock source (for example a timer driven by a calibrated crystal), whatever the handlers do.</p>
+
+        <table>
+            <thead>
+                <tr><th>Port design</th><th>Event 50 (ideal 500)</th><th>Event 100 (ideal 1000)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Pure delay</td><td>647</td><td>1297</td></tr>
+                <tr><td>Clock-driven, returns <code>t</code></td><td>500</td><td>1000</td></tr>
+                <tr><td>Clock-driven, returns elapsed time (wrong)</td><td>647</td><td>1297</td></tr>
+            </tbody>
+        </table>
+        <p>Period 10, handler run time 3. These cases are exercised by <code>test/integration/test_port_timebase.c</code>.</p>
+
+        <h3>Overruns recover</h3>
+        <p>If a handler runs longer than the gap to the next event, the late events run back to back until the schedule catches up. With a clock-driven port nothing is skipped or lost, and no event runs early. In the test above, a 35-unit handler makes the next four events run late (at 235, 238, 241 and 244 instead of 210 to 240), and the schedule is exactly back on time from the fifth.</p>
+
+        <h3>What bounds the timing</h3>
+        <p>With a clock-driven port, an event starts no later than its due time plus the run time of the handlers still ahead of it. The design requirement is therefore that handlers are short and that the work due in any interval fits within that interval. Keep each handler to a few ticks and break long work into steps; the same rule gives the latency bound for data passed from an interrupt to a polling task (see <a href="porting.html">Porting</a>).</p>
+
         <h2>Timing Accuracy Considerations</h2>
         <p>CoRTX is a <em>cooperative</em> scheduler. This has implications for timing precision:</p>
         
@@ -178,8 +209,8 @@ CTX_EvTime ctxSysDelay(CTX_EvTime t)
         <ul>
             <li><strong>Keep handlers short:</strong> Break long operations into multiple events</li>
             <li><strong>Use relative timing:</strong> Re-post events with constant delays for periodic tasks</li>
-            <li><strong>Don't assume precision:</strong> Treat delays as "at least this long"</li>
-            <li><strong>Consider jitter:</strong> Accumulated delays from other tasks affect timing</li>
+            <li><strong>Know your port:</strong> with a pure-delay port treat delays as "at least this long"; with a clock-driven port they are exact on average</li>
+            <li><strong>Consider jitter:</strong> An individual event can still start late by the run time of the handlers ahead of it</li>
         </ul>
         
         <pre><code class="language-c">/* Good: Re-post with constant delay */
@@ -188,8 +219,9 @@ case EV_HEARTBEAT:
     ctxPostEvent(LED_Task_ID, EV_HEARTBEAT, 500);
     break;
 
-/* Avoid: Trying to maintain precise absolute timing */
-/* (drift will accumulate from handler execution time) */</code></pre>
+/* Re-posting with a constant delay gives a fixed period.  With a
+   clock-driven port it does not drift; with a pure-delay port it
+   drifts by the handler run time on every event. */</code></pre>
         
         <h2>Maximum Delay</h2>
         <p>The maximum single delay is 65535 time units (uint16_t max). For longer delays, chain multiple events:</p>

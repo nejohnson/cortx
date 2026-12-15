@@ -98,8 +98,8 @@
                 </tr>
                 <tr>
                     <td>Timing behavior</td>
-                    <td>Predictable, deterministic</td>
-                    <td>Variable due to preemption</td>
+                    <td>Handlers run to completion, so lateness is bounded by handler run time; with a clock-driven port, timing does not drift</td>
+                    <td>Variable: depends on preemption and scheduling</td>
                 </tr>
                 <tr>
                     <td>Complexity</td>
@@ -112,7 +112,7 @@
         <h2>When to Use CoRTX</h2>
         <h3>Ideal For</h3>
         <ul>
-            <li>Hard real-time systems requiring predictable, deterministic execution</li>
+            <li>Hard real-time systems in which every handler has a short, bounded run time and the port is driven by a real clock (see <a href="../guide/timing.html">Timing</a>)</li>
             <li>8-bit and small 32-bit microcontrollers</li>
             <li>Systems with less than 1KB of RAM</li>
             <li>Battery-powered devices</li>

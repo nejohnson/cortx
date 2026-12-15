@@ -72,7 +72,7 @@ void ctxSysAbort(void);   /* must not return */</code></pre>
         <p>Both are declared in <code>ctxAPI.h</code>, so the compiler checks your definitions against the expected signatures.</p>
         
         <h2>ctxSysDelay() Contract</h2>
-        <p>Wait for approximately <code>t</code> time units and return the actual elapsed time.</p>
+        <p>Wait for <code>t</code> time units and return <code>t</code> once the delay is complete. See <a href="#choosing-a-time-base">Choosing a Time Base</a> for how to avoid timing drift.</p>
         <pre><code class="language-c">CTX_EvTime ctxSysDelay(CTX_EvTime t);</code></pre>
         
         <h3>Parameters</h3>
@@ -94,21 +94,39 @@ void ctxSysAbort(void);   /* must not return */</code></pre>
         </table>
         
         <h3>Return Value</h3>
-        <p>The actual time elapsed. This may be:</p>
-        <ul>
-            <li>Equal to <code>t</code> (normal case)</li>
-            <li>Less than <code>t</code> (early return, e.g., the hardware timer was disturbed). CoRTX simply waits for the remainder; an early return does <em>not</em> cause a different event to be dispatched</li>
-            <li>Greater than <code>t</code> (overslept due to system load)</li>
-        </ul>
-        
+        <p>Return <code>t</code> once the requested delay is complete. If you return less than <code>t</code>, CoRTX calls <code>ctxSysDelay()</code> again for the remainder, so only do that if you want to be called again.</p>
+        <p><strong>Do not return the wall-clock time you spent inside the call.</strong> For a clock-driven port (below) that is usually less than <code>t</code>, because handler run time has already used up part of the wait. Returning it makes CoRTX wait for the "remainder", pushing the deadline out a second time and bringing the drift back.</p>
+
         <h3>Implementation Requirements</h3>
         <ul>
-            <li>Block execution for approximately <code>t</code> time units</li>
-            <li>Return the actual elapsed time for accurate timekeeping</li>
+            <li>Block execution until the delay <code>t</code> is complete</li>
+            <li>Return <code>t</code> when it is complete</li>
             <li>Handle <code>t=0</code> by returning immediately (no delay)</li>
             <li>May enter low-power mode during the wait</li>
         </ul>
-        
+
+        <h2 id="choosing-a-time-base">Choosing a Time Base</h2>
+        <p>The simplest port is a <em>pure delay</em>: wait <code>t</code> units from now. It drifts by the run time of every handler (see <a href="timing.html">Timing</a>). For accurate long-term timing, make the port <em>clock-driven</em>: keep an absolute deadline against a free-running clock.</p>
+        <pre><code class="language-c">/* Clock-driven port: no drift, whatever the handlers take.
+ * ticks() is a free-running 32-bit counter, for example a 1 kHz timer
+ * interrupt incrementing a volatile variable, or a hardware counter. */
+static uint32_t deadline;          /* set to ticks() before calling ctxInit() */
+
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
+{
+    deadline += t;                                  /* when the next event is due */
+    while ((int32_t)(ticks() - deadline) &lt; 0)      /* wrap-safe comparison */
+        __WFI();                                    /* sleep until an interrupt */
+    return t;                                       /* wait complete */
+}</code></pre>
+        <ul>
+            <li>Initialise <code>deadline</code> before <code>ctxInit()</code>, so that time spent in task initialisation counts against the first wait.</li>
+            <li>If the system is running late, the deadline has already passed and the call returns immediately. Late events run back to back until the schedule catches up; none are skipped.</li>
+            <li>A wake-up from any interrupt just re-checks the clock, so it is harmless.</li>
+            <li>The wrap-safe comparison is correct as long as the clock never runs more than half its range ahead of the deadline (about 24 days for a 32-bit counter at 1 kHz).</li>
+            <li>The long-term accuracy is that of the clock source, and CoRTX adds no error of its own.</li>
+        </ul>
+
         <h2>ctxSysAbort() Contract</h2>
         <p>Called when the event queue becomes empty, or when CoRTX detects a programming error that makes continuing unsafe (currently: posting an event to a task ID that does not exist). It <strong>must not return</strong>: it is declared <code>noreturn</code>, and nothing can refill the queue afterwards.</p>
         <pre><code class="language-c">void ctxSysAbort(void);</code></pre>
@@ -181,6 +199,7 @@ void ctxSysAbort(void)
         <p>For microcontrollers without an OS, consider these approaches:</p>
         
         <h3>Timer-Based Delay</h3>
+        <p>A simple pure-delay port. It is the easiest to write, but it drifts by the handler run time (see <a href="timing.html">Timing</a>); use the clock-driven version above where timing accuracy matters.</p>
         <pre><code class="language-c">/* Example for ARM Cortex-M with SysTick */
 volatile uint32_t systick_ms;
 
@@ -200,23 +219,22 @@ CTX_EvTime ctxSysDelay(CTX_EvTime t)
 }</code></pre>
         
         <h3>Tickless Idle</h3>
-        <p>For maximum power efficiency, configure a timer to wake after exactly <code>t</code> ticks:</p>
+        <p>For maximum power efficiency, program a hardware timer to wake the CPU at the absolute deadline:</p>
         <pre><code class="language-c">CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     if (t == 0) return 0;
     
-    /* Configure wakeup timer */
-    timer_set_compare(t);
+    /* Program the wakeup for the absolute deadline (clock-driven, no drift) */
+    deadline += t;
+    timer_set_compare_at(deadline);
     timer_start();
     
-    /* Enter low-power mode */
-    enter_sleep_mode();
+    /* Enter low-power mode until the compare fires */
+    while ((int32_t)(timer_get_count32() - deadline) &lt; 0)
+        enter_sleep_mode();
     
-    /* Return actual elapsed time */
-    uint16_t elapsed = timer_get_count();
     timer_stop();
-    
-    return elapsed;
+    return t;
 }</code></pre>
         
         <h3>Minimal Abort</h3>

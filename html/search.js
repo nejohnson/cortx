@@ -16,9 +16,9 @@ const searchIndex = [
     { title: 'Events', url: 'guide/events.html',
       keywords: 'event post cancel queue ctxPostEvent ctxCancelEvent', section: 'User Guide' },
     { title: 'Timing', url: 'guide/timing.html',
-      keywords: 'time delay wait delta immediate CTX_EV_IMMEDIATE', section: 'User Guide' },
+      keywords: 'time delay wait delta immediate CTX_EV_IMMEDIATE drift jitter clock real-time accuracy overrun', section: 'User Guide' },
     { title: 'Porting', url: 'guide/porting.html',
-      keywords: 'port platform ctxSysDelay ctxSysAbort embedded', section: 'User Guide' },
+      keywords: 'port platform ctxSysDelay ctxSysAbort embedded clock-driven deadline time base drift interrupt mailbox', section: 'User Guide' },
 
     // API Reference
     { title: 'API Overview', url: 'api/index.html',
