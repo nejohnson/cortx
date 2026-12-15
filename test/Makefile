@@ -20,7 +20,8 @@ UNIT_SRC = unit/test_ctxInit.c unit/test_ctxPostEvent.c \
            unit/test_ctxCancelEvent.c unit/test_ctxProcEv.c \
            unit/test_ctxWait.c
 INTEG_SRC = integration/test_event_flow.c integration/test_timing.c \
-            integration/test_queue_model.c
+            integration/test_queue_model.c \
+            integration/test_port_timebase.c
 
 RUNNER_SRC = runners/all_tests.c
 

@@ -16,6 +16,10 @@ static int ui_task_event_idx = 0;
 static int display_task_call_count = 0;
 static int serial_task_call_count = 0;
 
+/* Optional hook: lets a test give Button_Task its own behaviour (e.g. to
+ * simulate handler run time).  Called for every event, including INIT. */
+static void (*button_hook)(CTX_EventId) = 0;
+
 /* Self-posting control */
 static CTX_TaskId loop_task_id = 255;
 static int loop_remaining = 0;
@@ -23,6 +27,7 @@ static CTX_EvTime loop_delay = 0;
 static CTX_EventId loop_event_id = 1;
 
 void mock_tasks_reset(void) {
+    button_hook = 0;
     button_task_call_count = 0;
     button_task_event_idx = 0;
     memset(button_task_events, 0, sizeof(button_task_events));
@@ -65,6 +70,10 @@ int mock_serial_task_call_count(void) {
     return serial_task_call_count;
 }
 
+void mock_button_task_set_hook(void (*hook)(CTX_EventId)) {
+    button_hook = hook;
+}
+
 /* Configure a task to self-post N times */
 void mock_task_set_loop(CTX_TaskId id, int count, CTX_EvTime delay) {
     loop_task_id = id;
@@ -80,6 +89,7 @@ int mock_task_loop_remaining(void) {
 /* Task implementations */
 void Button_Task(CTX_EventId id) {
     button_task_call_count++;
+    if (button_hook) button_hook(id);
     if (button_task_event_idx < MAX_EVENTS_RECORDED) {
         button_task_events[button_task_event_idx++] = id;
     }
