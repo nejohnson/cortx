@@ -12,7 +12,7 @@
 <!-- waiting -->
 <g id="node1" class="node">
 <title>waiting</title>
-<text text-anchor="middle" x="52.16" y="-404.7" font-family="Arial" font-size="11.00" fill="#2c5aa0">_ctxWaitingQ</text>
+<text text-anchor="middle" x="52.16" y="-404.7" font-family="Arial" font-size="11.00" fill="#2c5aa0">ctx_waitingQ</text>
 </g>
 <!-- ev0 -->
 <g id="node2" class="node">

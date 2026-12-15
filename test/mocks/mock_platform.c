@@ -26,7 +26,7 @@ CTX_EvTime mock_get_last_delay_arg(void) {
     return last_delay_arg;
 }
 
-CTX_EvTime _ctxSysDelay(CTX_EvTime t) {
+CTX_EvTime ctxSysDelay(CTX_EvTime t) {
     delay_call_count++;
     last_delay_arg = t;
     return delay_return_value;
@@ -36,6 +36,6 @@ int mock_get_abort_call_count(void) {
     return abort_call_count;
 }
 
-void _ctxSysAbort(void) {
+void ctxSysAbort(void) {
     abort_call_count++;
 }

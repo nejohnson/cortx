@@ -137,7 +137,7 @@ void Blinky_Task(CTX_EventId id)
 }
 
 /* Platform: System delay */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
 #ifdef _WIN32
     Sleep(t);
@@ -148,7 +148,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
 }
 
 /* Platform: System abort (called when queue empty) */
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
     printf("[SYSTEM] Event queue empty - shutting down\n");
 }
@@ -191,8 +191,8 @@ int main(void)
         <h3>Platform Stubs</h3>
         <p>The two platform functions are implemented for host testing:</p>
         <ul>
-            <li><code>_ctxSysDelay()</code> - Uses <code>usleep()</code> (POSIX) or <code>Sleep()</code> (Windows)</li>
-            <li><code>_ctxSysAbort()</code> - Prints a message (on real hardware, might enter low-power mode)</li>
+            <li><code>ctxSysDelay()</code> - Uses <code>usleep()</code> (POSIX) or <code>Sleep()</code> (Windows)</li>
+            <li><code>ctxSysAbort()</code> - Prints a message (on real hardware, might enter low-power mode)</li>
         </ul>
         
         <h2>Variations</h2>

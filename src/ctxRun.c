@@ -4,5 +4,5 @@
 void ctxRun(void)
 {
    while(1)
-      _ctxProcessNextEvent();
+      ctx_processNextEvent();
 }

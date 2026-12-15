@@ -115,7 +115,7 @@ int main(void)
             <li>Dispatch the event to the target task</li>
             <li>Repeat from step 1</li>
         </ol>
-        <p>If the event queue becomes empty, <code>ctxRun()</code> calls the platform-specific <code>_ctxSysAbort()</code> function. This may indicate normal shutdown or an error condition depending on your application design.</p>
+        <p>If the event queue becomes empty, <code>ctxRun()</code> calls the platform-specific <code>ctxSysAbort()</code> function. This may indicate normal shutdown or an error condition depending on your application design.</p>
         
         <h3>Important Notes</h3>
         <ul>

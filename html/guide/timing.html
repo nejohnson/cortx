@@ -69,7 +69,7 @@
         <p>Time values in CoRTX use the <code>CTX_EvTime</code> type:</p>
         <pre><code class="language-c">typedef uint16_t CTX_EvTime;</code></pre>
         
-        <p>This provides a range of 0-65535 time units. The meaning of these units is defined by your platform's <code>_ctxSysDelay()</code> implementation:</p>
+        <p>This provides a range of 0-65535 time units. The meaning of these units is defined by your platform's <code>ctxSysDelay()</code> implementation:</p>
         <ul>
             <li>Milliseconds (common for POSIX/desktop)</li>
             <li>Timer ticks (common for bare-metal)</li>
@@ -124,31 +124,31 @@ ctxPostEvent(Task_C_ID, EV_3, 200);  /* Fire at t=200 */</code></pre>
         </ul>
         
         <h2>Internal Wait Behavior</h2>
-        <p>The kernel calls <code>_ctxWait()</code> internally to handle delays between events:</p>
+        <p>The kernel calls <code>ctx_wait()</code> internally to handle delays between events:</p>
         <pre><code class="language-c">/* Simplified internal logic */
-void _ctxWait(CTX_EvTime delay)
+void ctx_wait(CTX_EvTime delay)
 {
     while (delay > 0)
     {
-        CTX_EvTime elapsed = _ctxSysDelay(delay);
+        CTX_EvTime elapsed = ctxSysDelay(delay);
         delay -= elapsed;
     }
 }</code></pre>
         
-        <p>The loop handles cases where <code>_ctxSysDelay()</code> returns early (e.g., interrupted by hardware). This ensures the full delay is honored.</p>
+        <p>The loop handles cases where <code>ctxSysDelay()</code> returns early (e.g., interrupted by hardware). This ensures the full delay is honored.</p>
         
         <h2>Platform Time Units</h2>
-        <p>Your <code>_ctxSysDelay()</code> implementation defines what time units mean:</p>
+        <p>Your <code>ctxSysDelay()</code> implementation defines what time units mean:</p>
         
         <pre><code class="language-c">/* POSIX: 1 unit = 1 second (using sleep()) */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     sleep(t);
     return t;
 }
 
 /* Embedded: 1 unit = 1 millisecond (using timer) */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     uint16_t start = timer_get_ms();
     while ((timer_get_ms() - start) < t)

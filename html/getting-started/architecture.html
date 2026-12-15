@@ -112,9 +112,9 @@
         <h2>Event Loop</h2>
         <p>The <code>ctxRun()</code> function implements the main loop:</p>
         <ol>
-            <li>Check if queue is empty; if so, call <code>_ctxSysAbort()</code></li>
+            <li>Check if queue is empty; if so, call <code>ctxSysAbort()</code></li>
             <li>Get the head event's delta time</li>
-            <li>If delta > 0, call <code>_ctxSysDelay(delta)</code></li>
+            <li>If delta > 0, call <code>ctxSysDelay(delta)</code></li>
             <li>Remove the head event from queue</li>
             <li>Dispatch to the appropriate task handler</li>
             <li>Repeat</li>
@@ -122,20 +122,21 @@
         
         <h2>Memory Layout</h2>
         <p>All CoRTX data structures are statically allocated:</p>
-        <pre><code class="language-c">/* Event structure */
+        <pre><code class="language-c">/* Event structure (a slot in the delta-encoded queue) */
 typedef struct {
-    CTX_TaskId   task;   /* Target task */
-    CTX_EventId  event;  /* Event identifier */
-    CTX_EvTime   delta;  /* Delta time from previous event */
+    CTX_QIdx     next;     /* Index of next event (or CTX_QUEUE_END) */
+    CTX_EvTime   evTime;   /* Delta time from previous event */
+    CTX_EventId  eventId;  /* Event identifier */
+    CTX_TaskId   taskId;   /* Target task */
 } CTX_Event_T;
 
 /* Global state */
-CTX_Event_T _ctxWaitingQ[CTX_QUEUE_LENGTH];  /* Event queue */
-uint8_t     _ctxQueueHead;                    /* Queue head index */
-uint8_t     _ctxQueueCount;                   /* Events in queue */
+CTX_Event_T ctx_eventQ[CTX_QUEUE_LENGTH];  /* Event slots */
+CTX_QIdx    ctx_waitingQ;                  /* Head of time-ordered list */
+CTX_QIdx    ctx_freeQ;                     /* Head of free list */
 
 /* Task table (generated from X-macro) */
-CTX_Task _ctxTaskTable[] = {
+CTX_Task ctx_taskTable[] = {
     Button_Task,
     UI_Task,
     /* ... */

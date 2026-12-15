@@ -4,7 +4,7 @@ digraph event_queue {
     edge [color="#4a90e2"];
     
     // Queue head
-    waiting [label="_ctxWaitingQ", shape=plaintext, fontsize=11, fontcolor="#2c5aa0"];
+    waiting [label="ctx_waitingQ", shape=plaintext, fontsize=11, fontcolor="#2c5aa0"];
     
     // Events in queue - using HTML-like labels for better control
     ev0 [shape=none, label=<

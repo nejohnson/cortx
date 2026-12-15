@@ -4,20 +4,20 @@
 bool ctxCancelEvent(CTX_TaskId  taskId,
                     CTX_EventId eventId)
 {
-   CTX_QIdx *link = &_ctxWaitingQ;
+   CTX_QIdx *link = &ctx_waitingQ;
 
    while (*link != CTX_QUEUE_END)
    {
       CTX_QIdx     idx = *link;
-      CTX_Event_T *ev  = &_ctxEventQ[idx];
+      CTX_Event_T *ev  = &ctx_eventQ[idx];
 
       if (ev->taskId == taskId && ev->eventId == eventId)
       {
          *link = ev->next;                      /* unlink */
          if (ev->next != CTX_QUEUE_END)         /* successor inherits delta */
-            _ctxEventQ[ev->next].evTime += ev->evTime;
-         ev->next  = _ctxFreeQ;                 /* return to free list */
-         _ctxFreeQ = idx;
+            ctx_eventQ[ev->next].evTime += ev->evTime;
+         ev->next  = ctx_freeQ;                 /* return to free list */
+         ctx_freeQ = idx;
          return true;
       }
       link = &ev->next;

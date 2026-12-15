@@ -18,7 +18,7 @@ const searchIndex = [
     { title: 'Timing', url: 'guide/timing.html',
       keywords: 'time delay wait delta immediate CTX_EV_IMMEDIATE', section: 'User Guide' },
     { title: 'Porting', url: 'guide/porting.html',
-      keywords: 'port platform _ctxSysDelay _ctxSysAbort embedded', section: 'User Guide' },
+      keywords: 'port platform ctxSysDelay ctxSysAbort embedded', section: 'User Guide' },
 
     // API Reference
     { title: 'API Overview', url: 'api/index.html',

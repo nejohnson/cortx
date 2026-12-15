@@ -5,41 +5,41 @@ bool ctxPostEvent(CTX_TaskId  taskId,
                   CTX_EventId eventId,
                   CTX_EvTime  evTime)
 {
-   CTX_QIdx ev = _ctxFreeQ;
+   CTX_QIdx ev = ctx_freeQ;
 
    if (ev == CTX_QUEUE_END)
       return false;
-   _ctxFreeQ = _ctxEventQ[ev].next;
-   _ctxEventQ[ev].taskId  = taskId;
-   _ctxEventQ[ev].eventId = eventId;
+   ctx_freeQ = ctx_eventQ[ev].next;
+   ctx_eventQ[ev].taskId  = taskId;
+   ctx_eventQ[ev].eventId = eventId;
 
-   if (_ctxWaitingQ == CTX_QUEUE_END
-   ||  evTime < _ctxEventQ[_ctxWaitingQ].evTime)
+   if (ctx_waitingQ == CTX_QUEUE_END
+   ||  evTime < ctx_eventQ[ctx_waitingQ].evTime)
    {
-      _ctxEventQ[ev].next   = _ctxWaitingQ;
-      _ctxEventQ[ev].evTime = evTime;
-      _ctxWaitingQ          = ev;
+      ctx_eventQ[ev].next   = ctx_waitingQ;
+      ctx_eventQ[ev].evTime = evTime;
+      ctx_waitingQ          = ev;
    }
    else
    {
-      CTX_QIdx idx  = _ctxWaitingQ;
-      CTX_QIdx next = _ctxEventQ[idx].next;   
+      CTX_QIdx idx  = ctx_waitingQ;
+      CTX_QIdx next = ctx_eventQ[idx].next;   
       while(1)
       {
-         evTime -= _ctxEventQ[idx].evTime;
+         evTime -= ctx_eventQ[idx].evTime;
          if (next == CTX_QUEUE_END
-         ||  evTime < _ctxEventQ[next].evTime)
+         ||  evTime < ctx_eventQ[next].evTime)
          {
-            _ctxEventQ[ev].next   = next;
-            _ctxEventQ[ev].evTime = evTime;
-            _ctxEventQ[idx].next  = ev;
+            ctx_eventQ[ev].next   = next;
+            ctx_eventQ[ev].evTime = evTime;
+            ctx_eventQ[idx].next  = ev;
             break;
          }
-         idx  = _ctxEventQ[idx].next;
-         next = _ctxEventQ[idx].next;
+         idx  = ctx_eventQ[idx].next;
+         next = ctx_eventQ[idx].next;
       }
    }
-   if (_ctxEventQ[ev].next != CTX_QUEUE_END)
-      _ctxEventQ[_ctxEventQ[ev].next].evTime -= evTime;
+   if (ctx_eventQ[ev].next != CTX_QUEUE_END)
+      ctx_eventQ[ctx_eventQ[ev].next].evTime -= evTime;
    return true;
 }

@@ -119,13 +119,13 @@ void Counter_Task(CTX_EventId id)
         <pre><code class="language-c">#include &lt;unistd.h&gt;
 #include &lt;stdlib.h&gt;
 
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     sleep(t / 1000);  /* Convert ms to seconds */
     return t;
 }
 
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
     exit(0);  /* Normal termination when queue is empty */
 }</code></pre>
@@ -138,13 +138,13 @@ void _ctxSysAbort(void)
 #include &lt;stdlib.h&gt;
 
 /* Platform functions */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     sleep(t / 1000);
     return t;
 }
 
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
     exit(0);
 }

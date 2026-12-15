@@ -12,20 +12,20 @@ extern CTX_EventId mock_button_task_event(int index);
 
 void test_ctxInit_sets_waiting_queue_empty(void) {
     ctxInit();
-    TEST_ASSERT_EQUAL(CTX_QUEUE_END, _ctxWaitingQ);
+    TEST_ASSERT_EQUAL(CTX_QUEUE_END, ctx_waitingQ);
 }
 
 void test_ctxInit_sets_free_queue_to_zero(void) {
     ctxInit();
-    TEST_ASSERT_EQUAL(0, _ctxFreeQ);
+    TEST_ASSERT_EQUAL(0, ctx_freeQ);
 }
 
 void test_ctxInit_links_free_list(void) {
     ctxInit();
     for (CTX_QIdx i = 0; i < CTX_QUEUE_LENGTH - 1; i++) {
-        TEST_ASSERT_EQUAL(i + 1, _ctxEventQ[i].next);
+        TEST_ASSERT_EQUAL(i + 1, ctx_eventQ[i].next);
     }
-    TEST_ASSERT_EQUAL(CTX_QUEUE_END, _ctxEventQ[CTX_QUEUE_LENGTH - 1].next);
+    TEST_ASSERT_EQUAL(CTX_QUEUE_END, ctx_eventQ[CTX_QUEUE_LENGTH - 1].next);
 }
 
 void test_ctxInit_calls_all_tasks_with_init(void) {

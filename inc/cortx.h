@@ -16,14 +16,14 @@ typedef struct {
    CTX_TaskId   taskId;
 } CTX_Event_T;
 
-extern CTX_Task    _ctxTaskTable[];
-extern CTX_Event_T _ctxEventQ[];
-extern CTX_QIdx    _ctxWaitingQ;
-extern CTX_QIdx    _ctxFreeQ;
+extern CTX_Task    ctx_taskTable[];
+extern CTX_Event_T ctx_eventQ[];
+extern CTX_QIdx    ctx_waitingQ;
+extern CTX_QIdx    ctx_freeQ;
 
-extern void        _ctxProcessNextEvent(void);
-extern void        _ctxWait(CTX_EvTime);
-extern CTX_EvTime  _ctxSysDelay(CTX_EvTime);
-extern void        _ctxSysAbort(void);
+extern void        ctx_processNextEvent(void);
+extern void        ctx_wait(CTX_EvTime);
+extern CTX_EvTime  ctxSysDelay(CTX_EvTime);
+extern void        ctxSysAbort(void);
 
 #endif /* CORTX_H */

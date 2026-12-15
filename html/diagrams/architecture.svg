@@ -55,7 +55,7 @@
 <g id="node4" class="node">
 <title>procEv</title>
 <path fill="#e8f0f8" stroke="black" d="M206.99,-315.8C206.99,-315.8 97.01,-315.8 97.01,-315.8 91.01,-315.8 85.01,-309.8 85.01,-303.8 85.01,-303.8 85.01,-291.8 85.01,-291.8 85.01,-285.8 91.01,-279.8 97.01,-279.8 97.01,-279.8 206.99,-279.8 206.99,-279.8 212.99,-279.8 218.99,-285.8 218.99,-291.8 218.99,-291.8 218.99,-303.8 218.99,-303.8 218.99,-309.8 212.99,-315.8 206.99,-315.8"/>
-<text text-anchor="middle" x="152" y="-294.5" font-family="Arial" font-size="11.00">_ctxProcessNextEvent()</text>
+<text text-anchor="middle" x="152" y="-294.5" font-family="Arial" font-size="11.00">ctx_processNextEvent()</text>
 </g>
 <!-- ctxRun&#45;&gt;procEv -->
 <g id="edge3" class="edge">
@@ -68,7 +68,7 @@
 <g id="node5" class="node">
 <title>wait</title>
 <path fill="#e8f0f8" stroke="black" d="M190.78,-231.8C190.78,-231.8 113.22,-231.8 113.22,-231.8 107.22,-231.8 101.22,-225.8 101.22,-219.8 101.22,-219.8 101.22,-207.8 101.22,-207.8 101.22,-201.8 107.22,-195.8 113.22,-195.8 113.22,-195.8 190.78,-195.8 190.78,-195.8 196.78,-195.8 202.78,-201.8 202.78,-207.8 202.78,-207.8 202.78,-219.8 202.78,-219.8 202.78,-225.8 196.78,-231.8 190.78,-231.8"/>
-<text text-anchor="middle" x="152" y="-210.5" font-family="Arial" font-size="11.00">_ctxWait(evTime)</text>
+<text text-anchor="middle" x="152" y="-210.5" font-family="Arial" font-size="11.00">ctx_wait(evTime)</text>
 </g>
 <!-- procEv&#45;&gt;wait -->
 <g id="edge4" class="edge">

@@ -296,7 +296,7 @@ void Button_Task(CTX_EventId ev)
 }
 
 /* Platform: System delay */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
 #ifdef _WIN32
     Sleep(t);
@@ -307,7 +307,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
 }
 
 /* Platform: System abort */
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
     printf("\n[SYSTEM] Event queue empty - shutting down\n");
 }

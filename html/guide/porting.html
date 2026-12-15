@@ -67,12 +67,12 @@
         
         <h2>Required Platform Functions</h2>
         <p>Implement these two functions to port CoRTX to your platform:</p>
-        <pre><code class="language-c">CTX_EvTime _ctxSysDelay(CTX_EvTime t);
-void _ctxSysAbort(void);</code></pre>
+        <pre><code class="language-c">CTX_EvTime ctxSysDelay(CTX_EvTime t);
+void ctxSysAbort(void);</code></pre>
         
-        <h2>_ctxSysDelay() Contract</h2>
+        <h2>ctxSysDelay() Contract</h2>
         <p>Wait for approximately <code>t</code> time units and return the actual elapsed time.</p>
-        <pre><code class="language-c">CTX_EvTime _ctxSysDelay(CTX_EvTime t);</code></pre>
+        <pre><code class="language-c">CTX_EvTime ctxSysDelay(CTX_EvTime t);</code></pre>
         
         <h3>Parameters</h3>
         <table>
@@ -108,9 +108,9 @@ void _ctxSysAbort(void);</code></pre>
             <li>May enter low-power mode during the wait</li>
         </ul>
         
-        <h2>_ctxSysAbort() Contract</h2>
+        <h2>ctxSysAbort() Contract</h2>
         <p>Called when the event queue becomes empty.</p>
-        <pre><code class="language-c">void _ctxSysAbort(void);</code></pre>
+        <pre><code class="language-c">void ctxSysAbort(void);</code></pre>
         
         <h3>Implementation Options</h3>
         <ul>
@@ -132,7 +132,7 @@ void _ctxSysAbort(void);</code></pre>
  * POSIX delay using sleep()
  * Time unit: 1 unit = 1 second
  */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     if (t > 0)
     {
@@ -144,7 +144,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
 /*
  * POSIX abort - exit the program
  */
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
     exit(0);
 }</code></pre>
@@ -159,7 +159,7 @@ void _ctxSysAbort(void)
  * POSIX delay using nanosleep()
  * Time unit: 1 unit = 1 millisecond
  */
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     if (t > 0)
     {
@@ -171,7 +171,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
     return t;
 }
 
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
     exit(0);
 }</code></pre>
@@ -188,7 +188,7 @@ void SysTick_Handler(void)
     systick_ms++;
 }
 
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     uint32_t start = systick_ms;
     while ((systick_ms - start) < t)
@@ -200,7 +200,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
         
         <h3>Tickless Idle</h3>
         <p>For maximum power efficiency, configure a timer to wake after exactly <code>t</code> ticks:</p>
-        <pre><code class="language-c">CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+        <pre><code class="language-c">CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
     if (t == 0) return 0;
     
@@ -219,7 +219,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
 }</code></pre>
         
         <h3>Minimal Abort</h3>
-        <pre><code class="language-c">void _ctxSysAbort(void)
+        <pre><code class="language-c">void ctxSysAbort(void)
 {
     /* Option 1: Infinite loop */
     while (1)
@@ -237,7 +237,7 @@ CTX_EvTime _ctxSysDelay(CTX_EvTime t)
         critical sections, so an interrupt that preempts a queue operation can corrupt the queue.</p></div>
 
         <p>Nor can an interrupt cut a wait short. Once the scheduler has chosen the next event it waits for the
-        whole delay, even if <code>_ctxSysDelay()</code> returns early. An event cannot jump the queue because
+        whole delay, even if <code>ctxSysDelay()</code> returns early. An event cannot jump the queue because
         something interrupted the delay.</p>
 
         <h3>Passing Data from an ISR to a Task</h3>
@@ -285,8 +285,8 @@ void Uart_Task(CTX_EventId id)
 
         <h2>Porting Checklist</h2>
         <ul>
-            <li>Implement <code>_ctxSysDelay()</code> with your timer source</li>
-            <li>Implement <code>_ctxSysAbort()</code> with appropriate behavior</li>
+            <li>Implement <code>ctxSysDelay()</code> with your timer source</li>
+            <li>Implement <code>ctxSysAbort()</code> with appropriate behavior</li>
             <li>Define your time unit (ms, ticks, etc.)</li>
             <li>Consider power management in delay function</li>
             <li>Test with the example tasks before adding your own</li>

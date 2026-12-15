@@ -124,10 +124,10 @@ Implement two functions for your platform:
 
 ```c
 // Wait for time t, return actual time elapsed
-CTX_EvTime _ctxSysDelay(CTX_EvTime t);
+CTX_EvTime ctxSysDelay(CTX_EvTime t);
 
 // Called when event queue is empty (system idle/halt)
-void _ctxSysAbort(void);
+void ctxSysAbort(void);
 ```
 
 See `src/usr/main.c` for POSIX reference implementation.

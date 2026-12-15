@@ -4,13 +4,13 @@
 
 #include "ctxAPI.h"
 
-CTX_EvTime _ctxSysDelay(CTX_EvTime t)
+CTX_EvTime ctxSysDelay(CTX_EvTime t)
 {
    sleep (1);
    return 1;
 }
 
-void _ctxSysAbort(void)
+void ctxSysAbort(void)
 {
    printf("!! SYSTEM ABORTING !!\n");
    exit(1);

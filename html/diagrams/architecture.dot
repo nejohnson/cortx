@@ -14,8 +14,8 @@ digraph architecture {
         style=rounded;
         bgcolor="#f5f8fc";
         
-        procEv [label="_ctxProcessNextEvent()"];
-        wait [label="_ctxWait(evTime)"];
+        procEv [label="ctx_processNextEvent()"];
+        wait [label="ctx_wait(evTime)"];
         dispatch [label="taskTable[taskId](eventId)"];
     }
     
