@@ -31,8 +31,10 @@ typedef struct {
    CTX_TaskId   taskId;
 } CTX_Event_T;
 
-extern CTX_Task    ctx_taskTable[];
-extern CTX_Event_T ctx_eventQ[];
+/* Declared with their real sizes so that bounds checkers (UBSan, static
+ * analysers) can see every out-of-range index. */
+extern CTX_Task    ctx_taskTable[CTX_TASKID_LIST_END];
+extern CTX_Event_T ctx_eventQ[CTX_QUEUE_LENGTH];
 extern CTX_QIdx    ctx_waitingQ;
 extern CTX_QIdx    ctx_freeQ;
 

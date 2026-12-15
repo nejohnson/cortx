@@ -124,5 +124,12 @@ int main(void) {
     RUN_TEST(test_timing_cancel_middle_keeps_absolute_times);
     RUN_TEST(test_timing_dispatch_does_not_delay_successor);
 
+    /* Integration: model-based queue tests */
+    extern void test_queue_model_random_operations(void);
+    extern void test_queue_model_fill_drain_cycles_do_not_leak(void);
+
+    RUN_TEST(test_queue_model_random_operations);
+    RUN_TEST(test_queue_model_fill_drain_cycles_do_not_leak);
+
     return UNITY_END();
 }

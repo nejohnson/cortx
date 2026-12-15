@@ -15,7 +15,8 @@ MOCK_SRC = mocks/mock_platform.c mocks/mock_tasks.c
 UNIT_SRC = unit/test_ctxInit.c unit/test_ctxPostEvent.c \
            unit/test_ctxCancelEvent.c unit/test_ctxProcEv.c \
            unit/test_ctxWait.c
-INTEG_SRC = integration/test_event_flow.c integration/test_timing.c
+INTEG_SRC = integration/test_event_flow.c integration/test_timing.c \
+            integration/test_queue_model.c
 
 RUNNER_SRC = runners/all_tests.c
 
@@ -30,7 +31,7 @@ all_tests: $(ALL_SRC)
 	$(CC) $(CFLAGS) $^ -o $@
 
 # Build with AddressSanitizer/UBSan to catch out-of-bounds queue accesses
-asan: CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
+asan: CFLAGS += -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
 asan: clean all_tests
 	./all_tests
 
