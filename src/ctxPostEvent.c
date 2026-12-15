@@ -5,41 +5,35 @@ bool ctxPostEvent(CTX_TaskId  taskId,
                   CTX_EventId eventId,
                   CTX_EvTime  evTime)
 {
-   CTX_QIdx ev = ctx_freeQ;
+   CTX_QIdx     slot = ctx_freeQ;
+   CTX_QIdx    *link = &ctx_waitingQ;
+   CTX_Event_T *ev;
 
-   if (ev == CTX_QUEUE_END)
+   if (slot == CTX_QUEUE_END)
       return false;
-   ctx_freeQ = ctx_eventQ[ev].next;
-   ctx_eventQ[ev].taskId  = taskId;
-   ctx_eventQ[ev].eventId = eventId;
 
-   if (ctx_waitingQ == CTX_QUEUE_END
-   ||  evTime < ctx_eventQ[ctx_waitingQ].evTime)
+   /* Find the insertion point: skip every event due at or before this one
+    * (so equal times stay first-in, first-out), turning evTime into a delta
+    * from the last event passed. */
+   while (*link != CTX_QUEUE_END && evTime >= ctx_eventQ[*link].evTime)
    {
-      ctx_eventQ[ev].next   = ctx_waitingQ;
-      ctx_eventQ[ev].evTime = evTime;
-      ctx_waitingQ          = ev;
+      evTime -= ctx_eventQ[*link].evTime;
+      link    = &ctx_eventQ[*link].next;
    }
-   else
-   {
-      CTX_QIdx idx  = ctx_waitingQ;
-      CTX_QIdx next = ctx_eventQ[idx].next;   
-      while(1)
-      {
-         evTime -= ctx_eventQ[idx].evTime;
-         if (next == CTX_QUEUE_END
-         ||  evTime < ctx_eventQ[next].evTime)
-         {
-            ctx_eventQ[ev].next   = next;
-            ctx_eventQ[ev].evTime = evTime;
-            ctx_eventQ[idx].next  = ev;
-            break;
-         }
-         idx  = ctx_eventQ[idx].next;
-         next = ctx_eventQ[idx].next;
-      }
-   }
-   if (ctx_eventQ[ev].next != CTX_QUEUE_END)
-      ctx_eventQ[ctx_eventQ[ev].next].evTime -= evTime;
+
+   ev        = &ctx_eventQ[slot];
+   ctx_freeQ = ev->next;
+
+   ev->taskId  = taskId;
+   ev->eventId = eventId;
+   ev->evTime  = evTime;
+   ev->next    = *link;
+   *link       = slot;
+
+   /* The event after us is now measured from us instead of from our
+    * predecessor. */
+   if (ev->next != CTX_QUEUE_END)
+      ctx_eventQ[ev->next].evTime -= evTime;
+
    return true;
 }
