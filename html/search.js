@@ -18,7 +18,7 @@ const searchIndex = [
     { title: 'Timing', url: 'guide/timing.html',
       keywords: 'time delay wait delta immediate CTX_EV_IMMEDIATE drift jitter clock real-time accuracy overrun', section: 'User Guide' },
     { title: 'Porting', url: 'guide/porting.html',
-      keywords: 'port platform ctxSysDelay ctxSysAbort embedded clock-driven deadline time base drift interrupt mailbox', section: 'User Guide' },
+      keywords: 'port platform ctxSysDelay ctxSysAbort embedded clock-driven deadline time base drift interrupt mailbox counter width wrap-around rollover 8-bit 16-bit chunk', section: 'User Guide' },
 
     // API Reference
     { title: 'API Overview', url: 'api/index.html',

@@ -136,11 +136,15 @@ int main(void) {
     RUN_TEST(test_queue_model_fill_drain_cycles_do_not_leak);
 
     /* Integration: port time-base tests */
+    extern void test_narrow_port_waits_exact_total_across_wrap(void);
+    extern void test_narrow_port_late_returns_immediately_and_keeps_schedule(void);
     extern void test_port_pure_delay_drifts_by_handler_time(void);
     extern void test_port_clock_driven_does_not_drift(void);
     extern void test_port_clock_driven_recovers_from_overrun(void);
     extern void test_port_returning_elapsed_time_breaks_timing(void);
 
+    RUN_TEST(test_narrow_port_waits_exact_total_across_wrap);
+    RUN_TEST(test_narrow_port_late_returns_immediately_and_keeps_schedule);
     RUN_TEST(test_port_pure_delay_drifts_by_handler_time);
     RUN_TEST(test_port_clock_driven_does_not_drift);
     RUN_TEST(test_port_clock_driven_recovers_from_overrun);
