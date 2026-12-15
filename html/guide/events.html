@@ -212,7 +212,7 @@ void Button_Task(CTX_EventId id)
         
         <p>Strategies for handling queue overflow:</p>
         <ul>
-            <li><strong>Increase queue size:</strong> Define <code>CTX_QUEUE_LENGTH</code> to a larger value</li>
+            <li><strong>Increase queue size:</strong> Build with <code>-DCTX_QUEUE_LENGTH=<em>n</em></code> (1 to 254)</li>
             <li><strong>Reduce event frequency:</strong> Use longer delays between periodic events</li>
             <li><strong>Combine events:</strong> Use flags instead of multiple events</li>
             <li><strong>Check return values:</strong> Implement retry or error handling logic</li>

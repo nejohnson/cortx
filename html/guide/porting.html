@@ -68,7 +68,8 @@
         <h2>Required Platform Functions</h2>
         <p>Implement these two functions to port CoRTX to your platform:</p>
         <pre><code class="language-c">CTX_EvTime ctxSysDelay(CTX_EvTime t);
-void ctxSysAbort(void);</code></pre>
+void ctxSysAbort(void);   /* must not return */</code></pre>
+        <p>Both are declared in <code>ctxAPI.h</code>, so the compiler checks your definitions against the expected signatures.</p>
         
         <h2>ctxSysDelay() Contract</h2>
         <p>Wait for approximately <code>t</code> time units and return the actual elapsed time.</p>
@@ -109,14 +110,14 @@ void ctxSysAbort(void);</code></pre>
         </ul>
         
         <h2>ctxSysAbort() Contract</h2>
-        <p>Called when the event queue becomes empty.</p>
+        <p>Called when the event queue becomes empty. It <strong>must not return</strong>: it is declared <code>noreturn</code>, and nothing can refill the queue afterwards.</p>
         <pre><code class="language-c">void ctxSysAbort(void);</code></pre>
         
         <h3>Implementation Options</h3>
         <ul>
             <li><strong>Exit:</strong> Terminate the program (POSIX)</li>
             <li><strong>Halt:</strong> Enter infinite loop or halt CPU</li>
-            <li><strong>Sleep:</strong> Enter deep sleep until external event</li>
+            <li><strong>Sleep:</strong> Enter deep sleep (execution resumes only via a reset)</li>
             <li><strong>Restart:</strong> Reset the system</li>
         </ul>
         

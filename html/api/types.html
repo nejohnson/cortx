@@ -108,10 +108,10 @@
         <p>Structure representing an event in the queue:</p>
         <pre><code class="language-c">typedef struct CTX_Event_T
 {
-    CTX_TaskId   taskId;   /* Target task */
+    CTX_QIdx     next;     /* Next slot index, or CTX_QUEUE_END (internal) */
+    CTX_EvTime   evTime;   /* Delta time from the previous event */
     CTX_EventId  eventId;  /* Event identifier */
-    CTX_EvTime   evTime;   /* Delta time until dispatch */
-    uint8_t      next;     /* Queue linkage (internal) */
+    CTX_TaskId   taskId;   /* Target task */
 } CTX_Event_T;</code></pre>
         <p><strong>Defined in:</strong> <code>cortx.h</code></p>
         <p><strong>Note:</strong> This structure is used internally by the kernel. Applications typically do not need to access it directly.</p>
@@ -179,9 +179,9 @@
         <pre><code class="language-c">ctxPostEvent(UI_Task_ID, EV_REFRESH, CTX_EV_IMMEDIATE);</code></pre>
         
         <h3>CTX_QUEUE_LENGTH</h3>
-        <p>The default queue length is 13 events. If your application requires more pending events, redefine this constant before including CoRTX headers:</p>
-        <pre><code class="language-c">#define CTX_QUEUE_LENGTH 32
-#include "cortx.h"</code></pre>
+        <p>The default queue length is 13 events. If your application requires more pending events, set it on the compiler command line when building CoRTX:</p>
+        <pre><code class="language-bash">cc -DCTX_QUEUE_LENGTH=32 ...</code></pre>
+        <p>The same value must be used for every CoRTX source file, so define it in your build, not in application code. The valid range is 1 to 254; the value 255 is reserved internally as the end-of-list marker, and anything outside the range is rejected at compile time.</p>
         <p>Keep in mind that each event slot consumes memory. On memory-constrained systems, choose the smallest queue size that meets your application's needs.</p>
         
         <p class="next-link"><a href="../examples/index.html">Next: Examples Overview →</a></p>

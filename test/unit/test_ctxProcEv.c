@@ -32,7 +32,7 @@ void test_ctxProcEv_removes_event_from_queue(void) {
 
 void test_ctxProcEv_empty_queue_calls_abort(void) {
     ctxInit();
-    ctx_processNextEvent();
+    MOCK_EXPECT_ABORT( ctx_processNextEvent() );
     TEST_ASSERT_EQUAL(1, mock_get_abort_call_count());
 }
 

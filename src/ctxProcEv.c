@@ -9,8 +9,7 @@ void ctx_processNextEvent(void)
 
    if (ctx_waitingQ == CTX_QUEUE_END)
    {
-      ctxSysAbort();
-      return;
+      ctxSysAbort();                /* does not return */
    }
 
    evTime = ctx_eventQ[ctx_waitingQ].evTime;
