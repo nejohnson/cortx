@@ -13,10 +13,10 @@ bool ctxCancelEvent(CTX_TaskId  taskId,
 
       if (ev->taskId == taskId && ev->eventId == eventId)
       {
-         *link = ev->next;                      /* unlink */
-         if (ev->next != CTX_QUEUE_END)         /* successor inherits delta */
+         *link = ev->next;
+         if (ev->next != CTX_QUEUE_END)
             ctx_eventQ[ev->next].evTime += ev->evTime;
-         ev->next  = ctx_freeQ;                 /* return to free list */
+         ev->next  = ctx_freeQ;
          ctx_freeQ = idx;
          return true;
       }

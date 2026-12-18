@@ -9,7 +9,7 @@ void ctx_processNextEvent(void)
 
    if (ctx_waitingQ == CTX_QUEUE_END)
    {
-      ctxSysAbort();                /* does not return */
+      ctxSysAbort();
    }
 
    evTime = ctx_eventQ[ctx_waitingQ].evTime;
@@ -19,8 +19,6 @@ void ctx_processNextEvent(void)
    eventId = ctx_eventQ[ctx_waitingQ].eventId;
    taskId  = ctx_eventQ[ctx_waitingQ].taskId;
 
-   /* Pop the head.  Its wait has already elapsed, so unlike a cancel the
-    * successor's delta must not absorb it. */
    {
       CTX_QIdx head = ctx_waitingQ;
       ctx_waitingQ          = ctx_eventQ[head].next;
