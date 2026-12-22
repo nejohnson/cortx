@@ -20,7 +20,7 @@ void ctx_processNextEvent(void)
    taskId  = ctx_eventQ[ctx_waitingQ].taskId;
 
    {
-      CTX_QIdx head = ctx_waitingQ;
+      CTX_QIdx head         = ctx_waitingQ;
       ctx_waitingQ          = ctx_eventQ[head].next;
       ctx_eventQ[head].next = ctx_freeQ;
       ctx_freeQ             = head;
